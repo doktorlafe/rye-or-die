@@ -1,5 +1,6 @@
 {
 'use strict';
+const VERSION='0.1.3'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */
@@ -743,5 +744,6 @@ function frame(n){requestAnimationFrame(frame);const real=Math.min(.05,(n-lt)/10
 window.__g={get G(){return G},step,bot,start,S,mk,set demo(v){demo=v},get paused(){return paused},auto(v){G.auto=v},spawn,get capF(){return capF},draw};
 function lang(l){S.o.lang=l;save();document.documentElement.lang=l;for(const e of document.querySelectorAll('[data-t]')){e.dataset.t||=e.textContent.trim();e.textContent=t_(e.dataset.t)}$('blang').textContent=en()?'Česky':'English';spdBar();chr();hints()}
 $('blang').onclick=()=>lang(en()?'cs':'en');
+for(const e of document.querySelectorAll('.ver'))e.textContent='v'+VERSION;
 menu();lang(S.o.lang);requestAnimationFrame(frame);
 }

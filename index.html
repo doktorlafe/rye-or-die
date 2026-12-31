@@ -68,7 +68,7 @@ img{image-rendering:pixelated;display:block}
 </style>
 <div class="ov" id="menu"><div class="in"><h1>Rye or Die</h1>
 <p data-t>Dvanáct minut do poledne. Ty jen chodíš, zbraně sekají samy. Přežij hordu a zabij Polednici.</p>
-<div id="chr"></div><div class="row"><button id="go" data-t>Do pole</button><button id="bshop" data-t>Kovárna</button><button id="bhelp" data-t>Ovládání</button><button id="blang">English</button></div></div></div>
+<div id="chr"></div><div class="row"><button id="go" data-t>Do pole</button><button id="bshop" data-t>Kovárna</button><button id="bhelp" data-t>Ovládání</button><button id="blang">English</button><span class="ver"></span></div></div></div>
 <style>
 #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 #cards button{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;align-content:start;text-align:left;padding:12px;font-weight:500;font-size:16px}
@@ -80,6 +80,7 @@ img{image-rendering:pixelated;display:block}
 <div class="ov" id="lvl" hidden><div class="pan"><h2 id="lt"></h2><div id="cards"></div><div class="row"><button id="rr"></button><button id="sk" data-t>Přeskočit</button><span id="lh" class="ht"></span></div></div></div>
 <style>
 .li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:8px 0;border-top:2px solid var(--ink)}
+.ver{background:var(--ink);color:var(--bone);font-weight:700;font-size:15px;padding:4px 10px}
 .ht{white-space:pre-wrap;font-weight:700;color:var(--straw)}
 #sh{position:absolute;left:50%;transform:translateX(158px);bottom:22px;background:var(--ink);padding:0 8px}#sh:empty{display:none}
 #pv{display:flex;gap:8px}#pv i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ink)}#pv u{width:16px;height:16px;border-radius:50%;background:var(--straw)}
@@ -93,7 +94,7 @@ img{image-rendering:pixelated;display:block}
 <div class="ov" id="pause" hidden><div class="pan"><h2 id="pt">Pauza</h2><div id="opts"></div>
 <div class="li" style="display:block"><b data-t>Ovládání</b><br><span data-t>Myš: postava jde za kurzorem, u kurzoru se zastaví. Klávesnice: WASD nebo šipky, rychlost 1–6, pauza Esc nebo P. Mobil: táhni prstem, druhý prst míří. PS4 a PS5: levá páčka nebo šipky chodí, pravá páčka míří, L1 a R1 mění rychlost, Options pauza, ✕ potvrdí, □ přehodí karty, △ je přeskočí.</span></div>
 <div class="li"><div><b data-t>Ovladač</b><br><span id="pl"></span></div><div id="pv" hidden><i><u id="p1"></u></i><i><u id="p2"></u></i></div></div>
-<div class="row" style="margin-top:14px"><button id="res">Zpět do pole</button><button id="quit" data-t>Vzdát to</button><span id="ph" class="ht"></span></div></div></div>
+<div class="row" style="margin-top:14px"><button id="res">Zpět do pole</button><button id="quit" data-t>Vzdát to</button><span id="ph" class="ht"></span><span class="ver"></span></div></div></div>
 <div class="ov" id="end" hidden><div class="pan"><h2 id="et"></h2><div id="sum"></div><div id="dm"></div><div class="row"><button id="ag" data-t>Znovu do pole</button><button id="mn" data-t>Menu</button><button id="cont" data-t>Pokračovat donekonečna</button></div></div></div>
 <script src="game.js"></script>
 </body></html>
