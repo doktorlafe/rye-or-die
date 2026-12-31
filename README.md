@@ -1,0 +1,41 @@
+# Rye or Die
+
+Twelve minutes till noon. You only walk, the weapons do the cutting.
+
+A pixel-art horde survivor for the browser, set in a rye field full of Czech folklore monsters, with up to 2,500 enemies at once.
+Plain JavaScript and Canvas 2D: no engine, no libraries, no build step. In English and Czech.
+
+## Run
+
+```sh
+python3 -m http.server 8080
+```
+
+Then open <http://localhost:8080>. Controllers need HTTPS or localhost.
+
+## Controls
+
+| | Walk | Aim | Game speed | Pause |
+|---|---|---|---|---|
+| Mouse | hero follows the cursor | automatic, or by mouse | buttons at the bottom | Pause button |
+| Keyboard | WASD, arrows | automatic | 1–6 | Esc, P |
+| PS4, PS5 | left stick, d-pad | right stick | L1, R1 | Options |
+| Phone | drag a finger | second finger | buttons at the bottom | Pause button |
+
+On upgrade cards: ✕ take, □ reroll, △ skip.
+
+## Files
+
+- `index.html`: page, menus and HUD
+- `game.js`: simulation, drawing, sound, input, translations and saves (`localStorage`)
+
+## Deploy with Caddy
+
+```caddyfile
+rye.example.com {
+    root * /srv/rye-or-die
+    encode zstd gzip
+    header Cache-Control "no-cache"
+    file_server
+}
+```

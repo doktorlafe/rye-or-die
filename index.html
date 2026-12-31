@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Rye or Die</title>
+<meta name="claude:search" content="Rye or Die is a playable browser action game: a horde survivor / bullet heaven in pixel art, in English and Czech. You only walk; scythes, axes and flails attack by themselves while over a thousand folklore monsters close in on a yellow rye field that stays stained with blood. Has game speeds from half to five times, level-up cards, weapon evolutions, bosses, PS4, PS5 and Xbox controller support, a hero that follows the mouse cursor, touch and keyboard. Similar to Vampire Survivors-like roguelites.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#1a0c10;--ox:#4a0a14;--red:#d3131f;--straw:#f2c94c;--bone:#fbeecb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#d9ab3a;color:var(--bone);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,.t{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:800;line-height:1.02;margin:0}
+button{font:800 17px/1.15 "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:3px solid var(--ink);background:var(--straw);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+button:hover{background:#ffe07a}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+img{image-rendering:pixelated;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#c{position:fixed;inset:0;image-rendering:pixelated;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#xp,#am{height:14px;background:var(--ink)}#am{height:7px}
+#xp i,#am i{display:block;height:100%;width:0;background:#38c6bd}#am i{background:var(--red)}
+#am.on i{background:#fff}
+#top{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 12px;align-items:start}
+#top>div:last-child{justify-self:end;display:flex;gap:8px}
+#clk{font-size:38px;background:var(--ink);color:var(--straw);padding:2px 14px 5px;text-align:center;font-variant-numeric:tabular-nums}
+#st{display:inline-block;background:var(--ink);padding:6px 10px;font-weight:700;font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
+#inv{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;max-width:190px}
+#inv span{position:relative;background:var(--ox);padding:2px}#inv span.e{background:var(--red)}
+#inv img{width:28px;height:28px}
+#inv b{position:absolute;right:1px;bottom:-2px;font-size:13px;line-height:1;color:#fff;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
+#spd{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex}
+#spd button{padding:6px 0;width:50px;box-shadow:none;margin-left:-3px;background:var(--ox);color:var(--bone)}
+#spd button[aria-pressed=true]{background:var(--red);color:#fff}
+#boss{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;width:min(560px,86vw);text-align:center}
+#boss .t{display:inline-block;font-size:26px;background:var(--ink);color:var(--straw);padding:2px 14px 4px}#boss div{height:16px;background:var(--ink);padding:3px}#boss i{display:block;height:100%;background:var(--red)}
+#msg{position:absolute;top:24%;left:0;right:0;text-align:center;font-size:clamp(34px,6vw,64px);color:var(--red);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .25s;padding:0 16px}
+#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:130px;background:var(--ink);padding:6px 14px;font-weight:700;opacity:0;transition:opacity .2s;text-align:center}
+.ov{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;padding:16px;overflow:auto;touch-action:pan-y;background:rgb(26 12 16/.55)}
+.pan{background:var(--ox);border:4px solid var(--ink);padding:clamp(16px,3vw,28px);width:min(860px,100%)}
+.pan h2{font-size:clamp(34px,5vw,48px);color:var(--straw);margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<canvas id="c" aria-label="Herní pole"></canvas>
+<div id="hud" hidden>
+ <div id="xp"><i></i></div><div id="am"><i></i></div>
+ <div id="top"><div><div id="st"></div><div id="inv"></div></div><div id="clk" class="t">11:48:00</div>
+ <div><button id="bs" data-t>Zvuk</button><button id="bp" data-t>Pozastavit</button></div></div>
+ <div id="msg" class="t"></div><div id="toast" role="status"></div>
+ <div id="boss" hidden><span class="t"></span><div><i></i></div></div>
+ <div id="sh" class="ht"></div>
+ <div id="spd" role="group" aria-label="Rychlost hry"></div>
+</div>
+<style>
+#menu{background:none;justify-content:flex-start;padding:clamp(16px,5vw,64px)}
+#menu .in{width:min(500px,100%)}
+#menu h1{font-size:clamp(64px,13vw,124px);line-height:.82;color:var(--red);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;margin-bottom:18px}
+#menu p{background:var(--ink);padding:10px 14px;margin:0 0 14px}
+#chr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#chr button{background:var(--ox);color:var(--bone);padding:8px 4px;font-size:16px}
+#chr button[aria-pressed=true]{background:var(--straw);color:var(--ink)}
+#chr img{height:56px;margin:0 auto 4px}#chr small{display:block;font-size:14px;font-weight:500}
+#go{font-size:26px;padding:12px 30px;background:var(--red);color:#fff}#go:hover{background:#f02a35}
+</style>
+<div class="ov" id="menu"><div class="in"><h1>Rye or Die</h1>
+<p data-t>Dvanáct minut do poledne. Ty jen chodíš, zbraně sekají samy. Přežij hordu a zabij Polednici.</p>
+<div id="chr"></div><div class="row"><button id="go" data-t>Do pole</button><button id="bshop" data-t>Kovárna</button><button id="bhelp" data-t>Ovládání</button><button id="blang">English</button></div></div></div>
+<style>
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+#cards button{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;align-content:start;text-align:left;padding:12px;font-weight:500;font-size:16px}
+#cards button.new{background:var(--bone)}
+#cards img{width:48px;height:48px;grid-row:span 2}#cards .t{font-size:25px}#cards em{font-style:normal;font-weight:800;color:#a30d18;font-size:15px}
+#cards span{grid-column:1/-1;margin-top:6px}
+@media(max-width:600px){#cards{grid-template-columns:1fr}#cards img{width:40px;height:40px}#clk{font-size:30px}#top{padding:6px 8px}#bs{display:none}}
+</style>
+<div class="ov" id="lvl" hidden><div class="pan"><h2 id="lt"></h2><div id="cards"></div><div class="row"><button id="rr"></button><button id="sk" data-t>Přeskočit</button><span id="lh" class="ht"></span></div></div></div>
+<style>
+.li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:8px 0;border-top:2px solid var(--ink)}
+.ht{white-space:pre-wrap;font-weight:700;color:var(--straw)}
+#sh{position:absolute;left:50%;transform:translateX(158px);bottom:22px;background:var(--ink);padding:0 8px}#sh:empty{display:none}
+#pv{display:flex;gap:8px}#pv i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ink)}#pv u{width:16px;height:16px;border-radius:50%;background:var(--straw)}
+.li b{font-size:19px}.pan p{margin:0 0 14px}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+#sum b{display:block;font:800 44px/1 "Grenze Gotisch",serif;color:var(--straw)}
+#dm{margin-bottom:18px}#dm div{display:grid;grid-template-columns:28px 130px 1fr auto;gap:10px;align-items:center;margin:4px 0}#dm img{width:28px}
+#dm i{display:block;height:14px;background:var(--red)}
+</style>
+<div class="ov" id="shop" hidden><div class="pan"><h2 data-t>Kovárna</h2><p><span data-t>Groše z pole tu měníš za trvalá vylepšení. Máš</span> <b id="gld"></b>.</p><div id="sl"></div><div class="row" style="margin-top:14px"><button data-close data-t>Zpět</button></div></div></div>
+<div class="ov" id="pause" hidden><div class="pan"><h2 id="pt">Pauza</h2><div id="opts"></div>
+<div class="li" style="display:block"><b data-t>Ovládání</b><br><span data-t>Myš: postava jde za kurzorem, u kurzoru se zastaví. Klávesnice: WASD nebo šipky, rychlost 1–6, pauza Esc nebo P. Mobil: táhni prstem, druhý prst míří. PS4 a PS5: levá páčka nebo šipky chodí, pravá páčka míří, L1 a R1 mění rychlost, Options pauza, ✕ potvrdí, □ přehodí karty, △ je přeskočí.</span></div>
+<div class="li"><div><b data-t>Ovladač</b><br><span id="pl"></span></div><div id="pv" hidden><i><u id="p1"></u></i><i><u id="p2"></u></i></div></div>
+<div class="row" style="margin-top:14px"><button id="res">Zpět do pole</button><button id="quit" data-t>Vzdát to</button><span id="ph" class="ht"></span></div></div></div>
+<div class="ov" id="end" hidden><div class="pan"><h2 id="et"></h2><div id="sum"></div><div id="dm"></div><div class="row"><button id="ag" data-t>Znovu do pole</button><button id="mn" data-t>Menu</button><button id="cont" data-t>Pokračovat donekonečna</button></div></div></div>
+<script src="game.js"></script>
+</body></html>
