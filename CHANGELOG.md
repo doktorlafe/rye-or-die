@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+- Statistics screen, in the menu and after a run: runs, deaths, wins, average and longest survival, when and to what you die, kills by monster, damage by weapon, heroes, recent runs and totals.
+- A run left by closing the tab is counted on the next visit.
+- Statistics stay in the browser and can be reset without touching coins or upgrades.
+- Long menus scroll with the stick and the arrow keys.
+
 ## 0.3.0
 - Rampage has a cinematic look: black-and-white field, red blood, blur, slow motion, heartbeat and muffled music. It can be turned off.
 - Rampage also starts below 25% health, at most once a minute.
