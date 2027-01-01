@@ -1,9 +1,14 @@
 # Changelog
 
-## 0.6.1
+## 0.6.3
 - Much faster drawing with a full horde: all sprites, blood and projectiles go to the graphics card in one call. On Intel HD Graphics 630 a whole frame with 2,500 enemies takes about 9 ms instead of 37.
 - F3 shows frames per second, the time spent in the simulation and in drawing, and the graphics card in use.
 - `desktop/`: the game as a Windows program (Electron).
+
+## 0.6.2
+- "Multiplayer" in the menu opens a list of lobbies on the server. Open your own with a name and an optional password, or join one. Code and link still work, and the host can remove a player.
+- Nicknames in the lobby, above the heroes and in the results.
+- Steadier connection: the picture adapts to an uneven network, a silent connection is noticed, and the seat survives a reload of the page.
 
 ## 0.6.0
 - Online co-op for two to four players ("Po síti" in the menu): one opens a room, the others join with its code or link. Each has their own screen.

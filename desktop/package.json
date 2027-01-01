@@ -1,7 +1,7 @@
 {
   "name": "rye-or-die",
   "productName": "Rye or Die",
-  "version": "0.6.1",
+  "version": "0.6.3",
   "description": "A pixel-art horde survivor in a rye field",
   "author": "doktorlafe",
   "private": true,

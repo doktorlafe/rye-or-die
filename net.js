@@ -3,7 +3,7 @@
  five lists (enemies, shots of heroes, shots of enemies, gems, pickups), each a count and records of fixed size.
  Positions are relative to the origin in the JSON part (o: [x, y]), in eighths of a pixel. */
 (root=>{
-const PROTO=1,RATE=3; // PROTO: bump when the messages change; RATE: simulation steps between two snapshots
+const PROTO=2,RATE=3; // PROTO: bump when the messages change; RATE: simulation steps between two snapshots
 const TY=['imp','umr','bub','blu','vlk','vod','hej','cert','pol','snop'],SC=[1,2,3,1.6],PK=['gros','kolac','podkova','medovina','truhla'],WK=['kosa','sekery','cepy','vidle','smola','perun','mlyn','zvon'];
 const TAU=Math.PI*2,enc=new TextEncoder(),dec=new TextDecoder();
 function pack(json,G,ox,oy,w,h){const s=enc.encode(JSON.stringify(json)),X=w/2+50,Y=h/2+70,far=Math.abs,see=o=>far(o.x-ox)<X&&far(o.y-oy)<Y;

@@ -1,7 +1,7 @@
 {
 'use strict';
 for(const[k,f]of[['RyeSim','sim.js'],['RyeNet','net.js']])if(!globalThis[k]){document.body.textContent=`Rye or Die: ${f} is missing / chybí ${f}`;throw Error(f+' is missing')}
-const VERSION='0.6.1'; // bump with every release; shown in the menu and on the pause screen
+const VERSION='0.6.3'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */
@@ -12,33 +12,47 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 /* ---------- language: Czech text is the key, English the value ---------- */
 const EN_={
  "Ve dvou": "Two players",
- "Po síti": "Online",
- "Jeden založí místnost a pošle ostatním kód. Hrajete dva až čtyři, každý na své obrazovce. Hru počítá server, takže se nedá pozastavit.": "One of you opens a room and sends the others its code. Two to four play, each on their own screen. The server runs the game, so it cannot be paused.",
- "Založit místnost": "Open a room",
+ "Přezdívka": "Nickname",
+ "vypadlo spojení": "disconnected",
+ "Vracím tě do hry…": "Taking you back to the game…",
+ "Založ lobby, nebo se připoj do jednoho ze seznamu. Hrajete dva až čtyři, každý na své obrazovce. Hru počítá server, takže se nedá pozastavit.": "Open a lobby or join one from the list. Two to four play, each on their own screen. The server runs the game, so it cannot be paused.",
+ "Lobby": "Lobbies",
+ "Zatím tu žádné lobby není. Založ první.": "No lobbies yet. Open the first one.",
+ "Nové lobby": "New lobby",
+ "Název lobby": "Lobby name",
+ "Heslo (nepovinné)": "Password (optional)",
+ "Heslo": "Password",
+ "s heslem": "password",
+ "hraje se": "playing",
+ "plno": "full",
+ "Založit lobby": "Open lobby",
  "Připojit se": "Join",
- "Kód místnosti": "Room code",
- "Místnost": "Room",
+ "Připojit se kódem": "Join by code",
  "Zkopírovat odkaz": "Copy link",
  "Odkaz je zkopírovaný.": "Link copied.",
  "Odejít": "Leave",
+ "Vyhodit": "Kick",
  "ty": "you",
- "zakládá": "host",
  "Čeká se na dalšího hráče.": "Waiting for another player.",
  "Čeká se, až hru spustí zakladatel.": "Waiting for the host to start.",
  "Můžete začít.": "You can start.",
  "Připojuju se…": "Connecting…",
- "Server pro hru po síti tu neodpovídá.": "The online server does not answer here.",
- "Místnost s tímhle kódem není.": "There is no room with this code.",
- "V téhle místnosti už se hraje.": "This room is already playing.",
- "Místnost je plná.": "The room is full.",
+ "Server pro multiplayer tu neodpovídá.": "The multiplayer server does not answer here.",
+ "Nesprávné heslo.": "Wrong password.",
+ "Tohle lobby má heslo.": "This lobby has a password.",
+ "Zakladatel tě z lobby vyhodil.": "The host removed you from the lobby.",
+ "Moc pokusů, zkus to za chvíli.": "Too many attempts, try again in a while.",
+ "Lobby s tímhle kódem není.": "There is no lobby with this code.",
+ "V tomhle lobby už se hraje.": "This lobby is already playing.",
+ "Lobby je plné.": "The lobby is full.",
  "Server má plno, zkus to za chvíli.": "The server is full, try again in a while.",
  "Máš jinou verzi než server. Obnov stránku.": "Your version differs from the server's. Reload the page.",
- "Spojení se ztratilo a místnost už není.": "The connection was lost and the room is gone.",
+ "Spojení se ztratilo a lobby už není.": "The connection was lost and the lobby is gone.",
  "Hra na serveru spadla.": "The game on the server crashed.",
  "Spojení vypadlo, zkouším to znovu": "Connection lost, trying again",
  "Zpátky ve hře": "Back in the game",
  "Hra běží dál": "The game goes on",
- "Zpátky do místnosti": "Back to the room",
+ "Zpátky do lobby": "Back to the lobby",
  "odezva": "ping",
  "poškození": "damage",
  "Oba na jedné obrazovce. Zkušenosti a groše máte společné, karty si každý vybírá sám za běhu. Padlého zvedneš, když u něj chvíli postojíš.": "Both on one screen. Experience and coins are shared, and each player picks cards on the run. Stand by a fallen partner for a moment to get them up.",
@@ -657,7 +671,7 @@ const tmp=cv(24,24),tx=tmp.getContext('2d');
 let run=null,G=null,V=null,duo=null,net=null,demo=true,paused=false,shake=0,slow=0,lastSnd=0,capF=1;
 // me: the hero of this screen; online means that the server runs the game
 const online=()=>!!net?.on,me=()=>G.pl[online()?net.i:0];
-const am=h=>h?h.amT>0:online()?me().amT>0:G.pl.some(h=>h.amT>0),who2=h=>`${t_('Hráč')} ${h.i+1}`,OPTS={get auto(){return S.o.auto},get bonus(){return GB[S.o.sp]}};
+const am=h=>h?h.amT>0:online()?me().amT>0:G.pl.some(h=>h.amT>0),who2=h=>h.name||`${t_('Hráč')} ${h.i+1}`,esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),OPTS={get auto(){return S.o.auto},get bonus(){return GB[S.o.sp]}};
 function newRun(ch,isDemo,seed=R()*4294967296){demo=isDemo;chunks.clear();V={pt:[],gb:[],nm:[],fx:[],ghost:[],k0:0,slowAt:0};
  run=createRun({heroes:(duo&&!demo?duo:[{ch}]).map(p=>({ch:p.ch,up:S.up})),demo,seed,view:VIEW,opt:OPTS,on:ON});G=run.G;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)chunk(i,j);hud(1)}
 /* ---------- effects: what the screen, speakers and controller do about it ---------- */
@@ -832,7 +846,7 @@ function draw(real){const g=G,sh=calm?0:shake;let cx=g.cx-VW/2+(demo&&innerWidth
  const P=[...ptr.values()].filter(p=>!p.m);if(!demo)for(const p of P){const k=DPR/SC;X.globalAlpha=.6;X.lineWidth=2;X.strokeStyle='#1a0c10';X.beginPath();X.arc(p.x0*k,p.y0*k,56*k,0,TAU);X.stroke();X.fillStyle='#d3131f';X.beginPath();X.arc(p.x*k,p.y*k,20*k,0,TAU);X.fill();X.globalAlpha=1}}
 const redOf=im=>{if(im.red)return im.red;const c=cv(im.width,im.height),q=c.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#e0101e';q.fillRect(0,0,99,99);return im.red=c};
 const PC=['#fff','#6fb4ff','#ffb14a','#7be07b'],PD=PC.map(digits);
-function hero(h,x,y){if(G.over)return;const s=SP[CH[h.ch][1]],f=h.mv?(G.t*9|0)&1:0,tag=(a,b)=>{if(duo||online())X.drawImage(PD[h.i],(h.i+1)*5,0,5,7,a-2|0,b|0,5,7)};
+function hero(h,x,y){if(G.over)return;const s=SP[CH[h.ch][1]],f=h.mv?(G.t*9|0)&1:0,tag=(a,b)=>{if(duo)X.drawImage(PD[h.i],(h.i+1)*5,0,5,7,a-2|0,b|0,5,7)};
  if(h.gone)return;if(h.down){const u=Math.min(1,h.rev/RyeSim.REV),a=cl(x,16,VW-16),b=cl(y,26,VH-16),off=a!=x||b!=y;X.globalAlpha=.85;
   if(off){X.fillStyle='#1a0c10';X.fillRect(a-9|0,b-9|0,18,18);X.fillStyle='#d3131f';X.fillRect(a-7|0,b-7|0,14,14)}else spr(s.c[0],a,b-4,PI/2);
   X.globalAlpha=1;X.lineWidth=3;for(const[c,e]of[['#1a0c10',1],[PC[h.i],u]])if(e){X.strokeStyle=c;X.beginPath();X.ellipse(a,b,off?14:26,off?14:11,0,-PI/2,-PI/2+TAU*e);X.stroke()}tag(a,off?b-3:b-26);return}
@@ -907,9 +921,9 @@ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.
 function openPause(){opts();hints();sheet();$('pt').textContent=t_(demo?'Ovládání':online()?'Hra běží dál':'Pauza');$('res').textContent=t_(demo?'Zpět':'Zpět do pole');$('quit').hidden=demo;show('pause')}
 const closePause=()=>show(demo?'menu':null);
 $('bp').onclick=openPause;$('res').onclick=closePause;$('bhelp').onclick=openPause;$('quit').onclick=()=>{finish(false,1);if(net)hangUp()};$('bs').onclick=e=>{S.o.snd=S.o.snd?0:1;save();vol();toast(t_(S.o.snd?'Zvuk zapnut':'Zvuk vypnut'));$('bs').blur()};
-function finish(win,quit){const g=G,duo=G.pl.length>1;$('ag').textContent=t_(online()&&!quit?'Zpátky do místnosti':'Znovu do pole');$('ag').hidden=online()&&!!quit;g.done=1;const ng=g.gold-(g.paid||0);S.gold+=ng;g.paid=(g.paid||0)+ng;if(duo)together(g,win);else{S.best.k=Math.max(S.best.k,g.kills);S.best.t=Math.max(S.best.t,g.t);record(g,win?'win':quit?'quit':'dead',g.paid)}save();
+function finish(win,quit){const g=G,duo=G.pl.length>1;$('ag').textContent=t_(online()&&!quit?'Zpátky do lobby':'Znovu do pole');$('ag').hidden=online()&&!!quit;g.done=1;const ng=g.gold-(g.paid||0);S.gold+=ng;g.paid=(g.paid||0)+ng;if(duo)together(g,win);else{S.best.k=Math.max(S.best.k,g.kills);S.best.t=Math.max(S.best.t,g.t);record(g,win?'win':quit?'quit':'dead',g.paid)}save();
  $('et').textContent=t_(duo?win?'Poledne odbilo. Pole je vaše.':quit?'Utekli jste z pole':'Pole vás pohltilo':win?'Poledne odbilo. Pole je tvoje.':quit?'Utekl jsi z pole':'Pole tě pohltilo');
- $('sum').innerHTML=[[nf(g.kills),'zabitých'],[mmss(g.t),'v poli'],[g.lvl,'úroveň'],['+'+nf(ng),'grošů'],...(duo?[[mmss(S.co.t),'společný rekord']]:[[nf(S.best.k),'rekord zabitých']]),...(!duo&&stN('runs')>1?[[mmss(stN('time')/stN('runs')),'průměrná výdrž']]:[])].map(a=>`<div><b>${a[0]}</b>${t_(a[1])}</div>`).join('')+(duo?g.pl.map(h=>`<div class="pw"><img src="${SP[CH[h.ch][1]].c[0].toDataURL()}" alt=""><span>${who2(h)}<br>${nf(h.kills)} ${t_('zabitých')}<br>${nf(h.dmg)} ${t_('poškození')}</span></div>`).join(''):'');
+ $('sum').innerHTML=[[nf(g.kills),'zabitých'],[mmss(g.t),'v poli'],[g.lvl,'úroveň'],['+'+nf(ng),'grošů'],...(duo?[[mmss(S.co.t),'společný rekord']]:[[nf(S.best.k),'rekord zabitých']]),...(!duo&&stN('runs')>1?[[mmss(stN('time')/stN('runs')),'průměrná výdrž']]:[])].map(a=>`<div><b>${a[0]}</b>${t_(a[1])}</div>`).join('')+(duo?g.pl.map(h=>`<div class="pw"><img src="${SP[CH[h.ch][1]].c[0].toDataURL()}" alt=""><span>${esc(who2(h))}<br>${nf(h.kills)} ${t_('zabitých')}<br>${nf(h.dmg)} ${t_('poškození')}</span></div>`).join(''):'');
  const D=Object.entries(g.dmgBy).sort((a,b)=>b[1]-a[1]),M=D[0]?.[1]||1;$('dm').innerHTML=D.map(([k,v])=>`<div>${img(k)}<span>${t_(g.pl.some(h=>h.ev[k])?WP[k].en:WP[k].n)}</span><i style="width:${v/M*100}%"></i><span>${nf(v)}</span></div>`).join('');$('cont').hidden=!win||online();show('end')}
 $('cont').onclick=()=>{G.done=0;G.nb=G.t+180;show(null)};$('ag').onclick=()=>{if(net){room();show('online')}else start()};$('mn').onclick=menu;
 // runs of two are not mixed into the statistics of one, only the best results are kept
@@ -924,31 +938,39 @@ function lobby(){const P=Object.keys(padSt);lobbyPads=P.join();const all=['wasd'
  if(f&&/^d[hd]\d/.test(f))$(f)?.focus()}
 $('dp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,p=crew[i],{c,d}=b.dataset;if(c)p.ch=c;else if(d!=p.dev){if(crew[1-i].dev==d)crew[1-i].dev=p.dev;p.dev=d}S.o.duo=crew.map(p=>p.ch);save();lobby();$(b.id)?.focus()};
 /* ---------- online ----------
- The server runs the simulation and sends 20 snapshots a second. Everything is shown LAG steps late, so there are always two
+ The server runs the simulation and sends 20 snapshots a second. Everything is shown at least LAG steps late (more on an uneven connection), so there are always two
  snapshots to move smoothly between. Only the own hero moves at once: its position is computed here and gently pulled to the server's. */
 const LAG=7,WSURL=globalThis.RYE_SERVER||(location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws';
-const ERR={version:'Máš jinou verzi než server. Obnov stránku.',full:'Server má plno, zkus to za chvíli.',nocode:'Místnost s tímhle kódem není.',running:'V téhle místnosti už se hraje.',roomfull:'Místnost je plná.',lost:'Spojení se ztratilo a místnost už není.',crash:'Hra na serveru spadla.'};
+const ERR={version:'Máš jinou verzi než server. Obnov stránku.',full:'Server má plno, zkus to za chvíli.',nocode:'Lobby s tímhle kódem není.',running:'V tomhle lobby už se hraje.',roomfull:'Lobby je plné.',lost:'Spojení se ztratilo a lobby už není.',crash:'Hra na serveru spadla.',badpass:'Nesprávné heslo.',needpass:'Tohle lobby má heslo.',kicked:'Zakladatel tě z lobby vyhodil.',tries:'Moc pokusů, zkus to za chvíli.'};
 const send=o=>{if(net?.ws?.readyState==1)net.ws.send(JSON.stringify(o))};
-function dial(first){const n=net||={on:false,i:0,rtt:0,code:'',key:'',pl:[]};let ws;try{ws=new WebSocket(WSURL)}catch{hangUp();oMsg('Server pro hru po síti tu neodpovídá.',1);return}
+function dial(first){const n=net||={on:false,i:0,rtt:0,code:'',key:'',pl:[]};let ws;try{ws=new WebSocket(WSURL)}catch{hangUp();oMsg('Server pro multiplayer tu neodpovídá.',1);return}
  n.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>ws.send(JSON.stringify(first));
- ws.onmessage=e=>{if(net!=n||n.ws!=ws)return;if(typeof e.data=='string')heard(JSON.parse(e.data));else snapshot(RyeNet.unpack(e.data))};
- ws.onclose=()=>{if(net!=n||n.ws!=ws)return;if(!n.key){hangUp();oMsg('Server pro hru po síti tu neodpovídá.',1);return}
-  if(!n.on){hangUp();room();oMsg('Spojení se ztratilo a místnost už není.',1);return}
-  n.cut||=performance.now();if(performance.now()-n.cut>65e3){gone('lost');return}toast(t_('Spojení vypadlo, zkouším to znovu'));setTimeout(()=>{if(net==n)dial({t:'back',code:n.code,key:n.key})},1500)}}
-function hangUp(){const n=net;net=null;if(n?.ws){n.ws.onclose=null;try{if(n.ws.readyState==1)n.ws.send('{"t":"leave"}');n.ws.close()}catch{}}clearInterval(n?.timer);for(const i of[0,1])$('co'+i).lastElementChild.hidden=true}
+ n.heard=performance.now();ws.onmessage=e=>{if(net!=n||n.ws!=ws)return;n.heard=performance.now();if(typeof e.data=='string')heard(JSON.parse(e.data));else snapshot(RyeNet.unpack(e.data))};
+ ws.onclose=()=>{if(net!=n||n.ws!=ws)return;if(!n.key){hangUp();lobbies=[];room();oMsg('Server pro multiplayer tu neodpovídá.',1);setTimeout(()=>{if(!net&&!$('online').hidden)dial(LIST)},3000);return}
+  n.cut||=performance.now();if(performance.now()-n.cut>65e3){gone('lost');return}const s='Spojení vypadlo, zkouším to znovu';n.on?toast(t_(s)):oMsg(s,1);setTimeout(()=>{if(net==n&&n.ws==ws)dial({t:'back',proto:RyeNet.PROTO,code:n.code,key:n.key})},Math.min(4000,500+(performance.now()-n.cut)/4))};
+ // a connection can die without a word: silence for six seconds counts as a lost one
+ clearInterval(n.timer);n.timer=setInterval(()=>{if(performance.now()-n.heard>6e3&&n.ws.readyState<2){const w=n.ws;n.heard=performance.now();w.close();w.onclose?.();return}send({t:'ping',n:performance.now()})},1500)}
+// the seat survives a reload of the page in the same tab
+const SEAT=KEY+'_seat',seat=v=>{try{v?sessionStorage.setItem(SEAT,JSON.stringify(v)):sessionStorage.removeItem(SEAT)}catch{}};
+function hangUp(){const n=net;net=null;seat();if(n?.ws){n.ws.onclose=null;try{if(n.ws.readyState==1)n.ws.send('{"t":"leave"}');n.ws.close()}catch{}}clearInterval(n?.timer);for(const i of[0,1])$('co'+i).lastElementChild.hidden=true;$('nk').textContent=''}
 // thrown out of a run: keep the coins, then say why
-function gone(m){if(online())finish(false,1);hangUp();room();oMsg(ERR[m]||m,1);show('online')}
-function heard(m){const n=net;if(m.t=='room'){n.code=m.code;n.key=m.key;n.host=m.host;n.seat=m.i;n.pl=m.pl;oMsg('');room()}
- else if(m.t=='go'){if(n.cut&&n.on){n.cut=0;n.q=[];n.hist=[];toast(t_('Zpátky ve hře'));return}n.i=m.i;n.fresh=1}
+function gone(m){if(online())finish(false,1);hangUp();room();oMsg(ERR[m]||m,1);show('online');dial(LIST)}
+function heard(m){const n=net;if(m.t=='list'){lobbies=m.l;if($('om').dataset.s=='Připojuju se…')oMsg('');if(!n.key)room()}
+ else if(m.t=='room'){n.code=m.code;n.name=m.name;n.lock=m.lock;want=null;n.key=m.key;n.host=m.host;n.seat=m.i;n.pl=m.pl;seat({code:n.code,key:n.key});if(!n.on)n.cut=0;oMsg('');room();if(demo&&!m.run&&$('online').hidden&&$('end').hidden)show('online')}
+ else if(m.t=='go'){if(n.cut&&n.on){n.cut=0;n.q=[];n.hist=[];toast(t_('Zpátky ve hře'));n.off=null;return}n.i=m.i;n.names=m.names||[];n.fresh=1}
  else if(m.t=='pong')n.rtt=Math.round(performance.now()-m.n);
- else if(m.t=='end'){if(!n.on)return;Object.assign(G,{t:m.time,kills:m.kills,lvl:m.lvl,gold:m.gold,dmgBy:m.dmgBy,won:m.how=='win'});G.pl.forEach((h,i)=>{[h.kills,h.dmg]=m.pl[i];h.ev=m.ev});finish(m.how=='win');n.on=false;clearInterval(n.timer);$('co0').lastElementChild.hidden=true}
- else if(m.t=='err'){if(n.on)gone(m.m);else{hangUp();room();oMsg(ERR[m.m]||m.m,1)}}}
-function begin(s){const n=net;n.fresh=0;n.on=true;n.q=[];n.hist=[];n.seq=0;n.sent=0;n.cut=0;duo=null;demo=false;chunks.clear();V={pt:[],gb:[],nm:[],fx:[],ghost:[],k0:0,slowAt:0};slow=0;
- G={tick:s.k,t:s.t,cx:0,cy:0,pl:s.p.map((_,i)=>({i,W:{},P:{},ev:{},m:{hp:1,ar:1,n:0,dur:1,sp:68},b:{gold:1},amN:1,q:0,rer:0,offer:null})),E:[],pr:[],eb:[],gm:[],pk:[],pool:[],dmgBy:{},boss:null,lvl:1,xp:0,kills:0,gold:0};
+ else if(m.t=='end'){if(!n.on)return;Object.assign(G,{t:m.time,kills:m.kills,lvl:m.lvl,gold:m.gold,dmgBy:m.dmgBy,won:m.how=='win'});G.pl.forEach((h,i)=>{[h.kills,h.dmg]=m.pl[i];h.ev=m.ev});finish(m.how=='win');n.on=false;$('nk').textContent='';$('co0').lastElementChild.hidden=true}
+ else if(m.t=='err'){if(n.on){gone(m.m);return}if(m.m=='lost'||m.m=='kicked'||m.m=='crash')n.key='',seat();if(m.m=='needpass')want={code:m.code,name:m.name};room();oMsg(ERR[m.m]||m.m,1);if(want)$('opw').focus();if(!n.key)send(LIST)}}
+function begin(s){const n=net;n.fresh=0;n.on=true;n.q=[];n.hist=[];n.seq=0;n.sent=0;n.cut=0;n.off=null;n.jit=0;duo=null;demo=false;chunks.clear();V={pt:[],gb:[],nm:[],fx:[],ghost:[],k0:0,slowAt:0};slow=0;
+ G={tick:s.k,t:s.t,cx:0,cy:0,pl:s.p.map((_,i)=>({i,name:n.names[i]||'',W:{},P:{},ev:{},m:{hp:1,ar:1,n:0,dur:1,sp:68},b:{gold:1},amN:1,q:0,rer:0,offer:null})),E:[],pr:[],eb:[],gm:[],pk:[],pool:[],dmgBy:{},boss:null,lvl:1,xp:0,kills:0,gold:0};
+ $('nk').innerHTML=G.pl.map(h=>`<span style="color:${PC[h.i]}">${esc(who2(h))}</span>`).join('');
  const h=me();h.x=n.x=s.p[n.i][0];h.y=n.y=s.p[n.i][1];n.rt=s.k-LAG;
  run={aimA:h=>h.a,wst(h,k){const s=WP[k].s(h.W[k]);if(s.n)s.n+=h.m.n;return s},choose(k){send({t:'c',a:k});me().offer=null;return true},reroll(){send({t:'c',a:'re'})},skip(){send({t:'c',a:'skip'});me().offer=null}};
- clearInterval(n.timer);n.timer=setInterval(()=>send({t:'ping',n:performance.now()}),2000);$('co0').firstElementChild.hidden=$('co0').lastElementChild.hidden=true;show(null);hud(1);msg(t_('Do poledne zbývá 12 minut'))}
-function snapshot(s){const n=net;if(n.fresh)begin(s);if(!n.on)return;s.at=performance.now();for(const k of['E','pr','eb','gm']){const m=s['_'+k]=new Map();for(const o of s[k]){o.X=o.x;o.Y=o.y;m.set(o.id,o)}}
+ $('co0').firstElementChild.hidden=$('co0').lastElementChild.hidden=true;show(null);hud(1);msg(t_('Do poledne zbývá 12 minut'))}
+function snapshot(s){const n=net;if(n.fresh)begin(s);if(!n.on)return;s.at=performance.now();
+ // off: server steps against our clock for the fastest snapshots, jit: how late the slower ones are; the delay grows with jit
+ const o=s.at*.06-s.k;if(n.off===null||o<n.off||o>n.off+120)n.off=o;else n.off+=.003;n.jit=Math.max(n.jit*.985,Math.min(24,o-n.off));
+ for(const k of['E','pr','eb','gm']){const m=s['_'+k]=new Map();for(const o of s[k]){o.X=o.x;o.Y=o.y;m.set(o.id,o)}}
  if(s.iv){s.iv.forEach(([ch,W,P,ev,m],i)=>{const h=G.pl[i];Object.assign(h,{ch,W,P,ev});if(h!=me())Object.assign(h.m,m)});hud(1)}
  if(s.me){const h=me(),o=JSON.stringify(h.offer);[h.offer,h.q,h.rer,h.m]=s.me;h.b={gold:s.me[4]};if(JSON.stringify(h.offer)!=o)pickAt[0]=0;G.lvl=s.l;deal(h)}
  const a=s.p[n.i],i=n.hist.findIndex(h=>h[0]==s.sq);
@@ -961,7 +983,7 @@ function play(ev){const P=G.pl,A=(k,...a)=>ON[k](...a);for(const[k,...a]of ev){
  else if(k=='auto'||k=='level')A(k,a[0],me());else if(k=='chest')A(k,a[0],a[1]||null,true,me());else if(k=='amok'||k=='wind'||k=='dead'||k=='down'||k=='up')A(k,P[a[0]]);else if(Object.hasOwn(ON,k))A(k,...a)}}
 function netFrame(real){const n=net,Q=n.q,now=performance.now();if(!Q.length)return;
  // the clock of what is shown follows the server's, a little behind
- const z=Q.at(-1),goal=z.k+Math.min(9,(now-z.at)*.06)-LAG;n.rt+=real*60;n.rt+=Math.abs(goal-n.rt)>40?goal-n.rt:(goal-n.rt)*Math.min(1,real*2);
+ const goal=Math.min(now*.06-n.off-Math.max(LAG,4+n.jit),Q.at(-1).k+3);n.rt+=real*60;n.rt+=Math.abs(goal-n.rt)>40?goal-n.rt:(goal-n.rt)*Math.min(1,real*2);
  if(!n.cur||n.cur!=Q[0]){n.cur=Q[0];play(Q[0].ev)}while(Q.length>1&&Q[1].k<=n.rt){Q.shift();n.cur=Q[0];play(Q[0].ev)}
  const s=Q[0],q=Q[1],f=q?cl((n.rt-s.k)/(q.k-s.k),0,1):0,g=G,mix=(a,b)=>a+(b-a)*f,t0=g.tick;
  for(const k of['E','pr','eb','gm']){g[k]=s[k];if(q)for(const o of s[k]){const u=q['_'+k].get(o.id);if(u&&Math.abs(u.X-o.X)+Math.abs(u.Y-o.Y)<90){o.x=mix(o.X,u.X);o.y=mix(o.Y,u.Y)}}}
@@ -972,21 +994,34 @@ function netFrame(real){const n=net,Q=n.q,now=performance.now();if(!Q.length)ret
  if(!h.down){const v=h.m.sp*(h.amT>0?1.3:1)*real;if(!g.over&&!n.cut){n.x+=i.x*v;n.y+=i.y*v}h.x=n.x;h.y=n.y;h.mv=L>.1;if(i.aim)h.a=Math.atan2(i.aim[1],i.aim[0])}
  if(now-n.sent>30){n.sent=now;n.seq++;n.hist.push([n.seq,n.x,n.y]);if(n.hist.length>150)n.hist.shift();const r=v=>Math.round(v*100)/100;send({t:'i',s:n.seq,x:r(i.x),y:r(i.y),a:i.aim?i.aim.map(r):undefined})}
  if(n.vw!=VW||n.vh!=VH||n.au!=S.o.auto){n.vw=VW;n.vh=VH;n.au=S.o.auto;send({t:'view',v:[VW,VH]});send({t:'auto',on:!!S.o.auto})}
- g.cx=h.x;g.cy=h.y;if(!g.over)for(let t=t0+1;t<=g.tick;t++){trail(t);if(t%20==0)dry()}fly(real)}
+ g.cx=h.x;g.cy=h.y;if(!g.over)for(let t=t0+1;t<=g.tick;t++){trail(t);if(t%20==0)dry()}fly(real);
+ // names are page text over the canvas, so they stay readable at any size
+ const e=$('nk').children,k=SC/DPR;g.pl.forEach((h,i)=>{const x=cl((h.x-g.cx+VW/2)*k,50,innerWidth-50),y=cl((h.y-g.cy+VH/2-24)*k,70,innerHeight-50);e[i].hidden=!!h.gone||g.over;e[i].style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`})}
 /* rooms */
-const oMsg=(s,bad)=>{$('om').textContent=s?t_(s):'';$('om').className=bad?'bad':''};
-const hello=t=>({t,proto:RyeNet.PROTO,ch:S.ch,up:S.up,v:[VW,VH],auto:!!S.o.auto});
-function room(){const n=net?.key?net:null;$('oq').hidden=!!n;$('or').hidden=!n;
- $('oh').innerHTML=S.own.map(c=>`<button id="oh_${c}" data-c="${c}" aria-pressed="${(n?n.pl[n.seat]?.ch:S.ch)==c}"><img src="${SP[CH[c][1]].c[0].toDataURL()}" alt="">${t_(CH[c][0])}</button>`).join('');if(!n)return;
- $('ok').textContent=n.code;$('ol').innerHTML=n.pl.map((p,i)=>`<div><img src="${SP[CH[p.ch][1]].c[0].toDataURL()}" alt=""><b style="color:${PC[i]}">${t_('Hráč')} ${i+1}</b> ${t_(CH[p.ch][0])}${i==n.seat?` (${t_('ty')})`:''}</div>`).join('');
- $('ogo').hidden=!n.host;$('ogo').disabled=n.pl.length<2;$('ow').textContent=t_(n.pl.length<2?'Čeká se na dalšího hráče.':n.host?'Můžete začít.':'Čeká se, až hru spustí zakladatel.')}
-function openOnline(){audio();oMsg('');room();show('online')}
-const call=o=>{if(net)hangUp();oMsg('Připojuju se…');dial(o)};
-$('bnet').onclick=openOnline;$('onew').onclick=()=>call(hello('new'));
-$('ojoin').onclick=()=>{const c=$('oc').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))call({...hello('join'),code:c});else oMsg(ERR.nocode,1)};
-$('oc').onkeydown=e=>{if(e.key=='Enter')$('ojoin').click()};
+let lobbies=[],want=null; // lobbies: the server's list; want: the locked lobby whose password is being typed
+const LIST={t:'list',proto:RyeNet.PROTO};
+const oMsg=(s,bad)=>{$('om').textContent=s?t_(s):'';$('om').dataset.s=s||'';$('om').className=bad?'bad':''};
+const nick=()=>$('on').value.trim();
+const hello=(t,o)=>({t,proto:RyeNet.PROTO,name:nick(),ch:S.ch,up:S.up,v:[VW,VH],auto:!!S.o.auto,...o});
+function room(){const n=net?.key?net:null,f=document.activeElement?.id;$('oq').hidden=!!n;$('or').hidden=!n;
+ $('oh').innerHTML=S.own.map(c=>`<button id="oh_${c}" data-c="${c}" aria-pressed="${(n?n.pl[n.seat]?.ch:S.ch)==c}"><img src="${SP[CH[c][1]].c[0].toDataURL()}" alt="">${t_(CH[c][0])}</button>`).join('');
+ if(!n){$('oz').innerHTML=lobbies.length?lobbies.map(l=>{const no=l.run?'hraje se':l.n>=4?'plno':'';return`<div><b>${esc(l.name)}</b><span>${l.lock?t_('s heslem'):''}</span><span>${l.n}/4</span><button id="oj_${l.code}" data-j="${l.code}" ${no?'disabled':''}>${t_(no||'Připojit se')}</button></div>`}).join(''):`<p>${t_('Zatím tu žádné lobby není. Založ první.')}</p>`;
+  $('op').hidden=!want;if(want)$('opn').textContent=`${t_('Heslo')}: ${want.name}`;if(/^o[hj]_/.test(f))$(f)?.focus();return}
+ $('ok').textContent=n.name;$('okc').textContent=n.code+(n.lock?', '+t_('s heslem'):'');$('ol').innerHTML=n.pl.map((p,i)=>`<div><img src="${SP[CH[p.ch][1]].c[0].toDataURL()}" alt=""><b style="color:${PC[i]}">${esc(p.name||`${t_('Hráč')} ${i+1}`)}</b> ${p.on?t_(CH[p.ch][0]):t_('vypadlo spojení')}${i==n.seat?` (${t_('ty')})`:n.host?`<button data-k="${i}">${t_('Vyhodit')}</button>`:''}</div>`).join('');
+ const here=n.pl.filter(p=>p.on).length;$('ogo').hidden=!n.host;$('ogo').disabled=here<2;$('ow').textContent=t_(here<2?'Čeká se na dalšího hráče.':n.host?'Můžete začít.':'Čeká se, až hru spustí zakladatel.');if(/^oh_/.test(f))$(f)?.focus()}
+function openOnline(){audio();want=null;room();show('online');if(!net){oMsg('Připojuju se…');dial(LIST)}}
+const call=o=>{oMsg('Připojuju se…');if(net?.ws.readyState==1)send(o);else{if(net)hangUp();dial(o)}};
+const join=(code,pass)=>call(hello('join',{code,pass}));
+$('on').value=S.o.nick||'';$('on').onchange=()=>{S.o.nick=nick();save();if(net?.key)send({t:'name',name:nick()})};
+for(const[i,f]of[['on',()=>$('on').blur()],['oc',()=>$('ojoin').click()],['opw',()=>$('opg').click()],['onn',()=>$('onew').click()],['ons',()=>$('onew').click()]])$(i).onkeydown=e=>{if(e.key=='Enter')f()};
+$('bnet').onclick=openOnline;
+$('onew').onclick=()=>{call(hello('new',{title:$('onn').value.trim(),pass:$('ons').value}))};
+$('oz').onclick=e=>{const c=e.target.closest('button')?.dataset.j,l=lobbies.find(l=>l.code==c);if(!l)return;if(l.lock){want=l;oMsg('');$('opw').value='';room();$('opw').focus()}else join(c)};
+$('opg').onclick=()=>{if(want)join(want.code,$('opw').value)};$('opx').onclick=()=>{want=null;oMsg('');room()};
+$('ojoin').onclick=()=>{const c=$('oc').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))join(c);else oMsg(ERR.nocode,1)};
 $('oh').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;S.ch=c;save();if(net?.key)send({t:'hero',ch:c});else room();$('oh_'+c)?.focus()};
-$('ogo').onclick=()=>send({t:'start'});$('oleave').onclick=()=>{hangUp();oMsg('');room();$('onew').focus()};$('oback').onclick=()=>{menu()};
+$('ol').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)send({t:'kick',i:+k})};
+$('ogo').onclick=()=>send({t:'start'});$('oleave').onclick=()=>{send({t:'leave'});net.key='';seat();oMsg('');if(net.ws.readyState!=1)hangUp();room();send(LIST);$('onew').focus()};$('oback').onclick=()=>{menu()};
 $('ocopy').onclick=async()=>{const u=`${globalThis.RYE_PAGE||location.origin+location.pathname}?room=${net.code}`;try{await navigator.clipboard.writeText(u);oMsg('Odkaz je zkopírovaný.')}catch{oMsg(u)}};
 $('bduo').onclick=openDuo;$('dgo').onclick=()=>{duo=crew.map(p=>({...p}));start()};
 function start(){audio();newRun(S.ch,false);for(const i of[0,1]){const e=$('co'+i);e.firstElementChild.hidden=e.lastElementChild.hidden=true}show(null);hud(1);msg(t_('Do poledne zbývá 12 minut'))}
@@ -1107,5 +1142,6 @@ window.__g={get net(){return net},get duo(){return duo},get G(){return G},step,s
 function lang(l){S.o.lang=l;save();document.documentElement.lang=l;for(const e of document.querySelectorAll('[data-t]')){e.dataset.t||=e.textContent.trim();e.textContent=t_(e.dataset.t)}$('blang').textContent=en()?'Česky':'English';spdBar();chr();hints()}
 $('blang').onclick=()=>lang(en()?'cs':'en');
 for(const e of document.querySelectorAll('.ver'))e.textContent='v'+VERSION;
-menu();lang(S.o.lang);{const c=/[?&]room=([a-z]{4})\b/i.exec(location.search);if(c){$('oc').value=c[1].toUpperCase();oMsg('');room();show('online');history.replaceState(null,'',location.pathname)}}requestAnimationFrame(frame);
+menu();lang(S.o.lang);{const c=/[?&]room=([a-z]{4})\b/i.exec(location.search);if(c){$('oc').value=c[1].toUpperCase();openOnline();history.replaceState(null,'',location.pathname)}
+ let o=null;try{o=JSON.parse(sessionStorage.getItem(SEAT))}catch{}if(o?.key&&!c){room();show('online');oMsg('Vracím tě do hry…');dial({t:'back',proto:RyeNet.PROTO,code:o.code,key:o.key})}}requestAnimationFrame(frame);
 }
