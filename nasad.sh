@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Nasadí hru z gitu. Větev určuje prostředí:
+#   main -> produkce  https://ryeordie.laferrari.eu (i zatva.laferrari.eu)
+#   test -> test      https://rod.laferrari.eu (za heslem)
+#
+#   ./nasad.sh               větev, na které právě jsi
+#   ./nasad.sh test          větev test
+#   ./nasad.sh main          větev main
+#   ./nasad.sh main v0.1.3   do produkce konkrétní tag nebo commit (návrat zpět)
+#
+# Nasazuje se jen to, co je commitnuté.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+chyba() { echo "CHYBA: $*" >&2; exit 1; }
+
+VETEV="${1:-$(git branch --show-current)}"
+REF="${2:-$VETEV}"
+case "$VETEV" in
+  main) CIL="$HOME/projects/zatva";      URL="https://ryeordie.laferrari.eu"; CEKAM=200 ;;
+  test) CIL="$HOME/projects/zatva-test"; URL="https://rod.laferrari.eu";      CEKAM=401 ;;
+  *) chyba "větev '$VETEV' nemá prostředí, použij main nebo test" ;;
+esac
+COMMIT="$(git rev-parse --verify --quiet "$REF^{commit}")" || chyba "'$REF' v gitu není"
+[ -d "$CIL" ] || chyba "chybí složka $CIL"
+[ -z "$(git status --porcelain -- index.html game.js)" ] || echo "POZOR: máš necommitnuté změny, ty se nenasadí" >&2
+
+# Nejdřív všechno připravit a zkontrolovat, až potom přepisovat
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+for f in index.html game.js; do
+  git show "$COMMIT:$f" > "$TMP/$f" 2>/dev/null || chyba "v '$REF' chybí $f"
+  [ -s "$TMP/$f" ] || chyba "$f je prázdný"
+done
+if command -v node >/dev/null; then
+  node --check "$TMP/game.js" || chyba "game.js má chybu v syntaxi, nic se nenasadilo"
+fi
+for f in game.js index.html; do install -m 644 "$TMP/$f" "$CIL/$f"; done
+echo "Nasazeno: $(git describe --tags --always "$COMMIT") -> $URL"
+
+# Test je za heslem, takže bez přihlášení musí vracet 401
+for p in / /game.js; do
+  kod="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$URL$p" || true)"
+  echo "$URL$p -> $kod"
+  [ "$kod" = "$CEKAM" ] || chyba "čekal jsem $CEKAM"
+done
+echo "Hotovo. V prohlížeči dej Ctrl+Shift+R."
