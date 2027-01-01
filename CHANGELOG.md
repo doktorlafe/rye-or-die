@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.4
+- Coins are whole numbers everywhere. Fractions from bonuses carry over to the next pickup, so no income is lost.
+
 ## 0.3.3
 - The run timer counts up from 0:00 instead of showing the time of day from 11:48.
 

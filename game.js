@@ -1,12 +1,12 @@
 {
 'use strict';
-const VERSION='0.3.3'; // bump with every release; shown in the menu and on the pause screen
+const VERSION='0.3.4'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */
 const KEY='krvavazatva1';
 let S={gold:0,up:{},ch:'znec',own:['znec'],o:{snd:1,sp:1,gore:1,fx:1,auto:0,follow:1,mouse:0,num:1,vib:1,lang:/^(cs|sk)/i.test(navigator.language)?'cs':'en'},best:{k:0,t:0}};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S={...S,...d,o:{...S.o,...d.o}}}catch{}
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S={...S,...d,o:{...S.o,...d.o}}}catch{}S.gold=Math.max(0,Math.floor(+S.gold||0));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 /* ---------- language: Czech text is the key, English the value ---------- */
 const EN_={
@@ -631,7 +631,7 @@ const tmp=cv(24,24),tx=tmp.getContext('2d');
 let G=null,demo=true,paused=false,tick=0,shake=0,slow=0,lastSnd=0,capF=1;
 const GW=64,CS=24,head=new Int32Array(GW*GW),nxt=new Int32Array(6000);
 function newRun(ch,isDemo){const u=S.up,c=CH[ch];demo=isDemo;chunks.clear();head.fill(-1);
- G={t:0,ch,x:0,y:0,face:1,fx:1,fy:0,mv:0,lvl:1,xp:0,kills:0,gold:0,W:{},P:{},ev:{},cd:{},dmgBy:{},E:[],big:[],pr:[],eb:[],gm:[],pk:[],pt:[],gb:[],nm:[],pool:[],fx_:[],hurt:0,fl:0,inv:0,amok:0,amN:90,amT:0,sp:0,next:75,bossI:0,boss:null,won:false,over:false,rer:1+(u.hod||0),life:u.ziv||0,orb:0,q:0,hits:0,aim:null,na:null,kt:{},by:'',s:{crit:0,max:0,taken:0,way:0,amok:0,boss:0,big:0,prop:0,gems:0,wind:0}};
+ G={t:0,ch,x:0,y:0,face:1,fx:1,fy:0,mv:0,lvl:1,xp:0,kills:0,gold:0,cents:0,W:{},P:{},ev:{},cd:{},dmgBy:{},E:[],big:[],pr:[],eb:[],gm:[],pk:[],pt:[],gb:[],nm:[],pool:[],fx_:[],hurt:0,fl:0,inv:0,amok:0,amN:90,amT:0,sp:0,next:75,bossI:0,boss:null,won:false,over:false,rer:1+(u.hod||0),life:u.ziv||0,orb:0,q:0,hits:0,aim:null,na:null,kt:{},by:'',s:{crit:0,max:0,taken:0,way:0,amok:0,boss:0,big:0,prop:0,gems:0,wind:0}};
  // the bare hero is weak on purpose: stats bought in the smithy make the difference
  const U=k=>u[k]||0;G.b={hp:55+(ch=='znec'?20:0)+12*U('zdr'),dmg:.72+(ch=='drev'?.1:0)+.08*U('sila'),sp:68*(1+(ch=='kov'?.12:0)+.04*U('ryc')),mag:26*(1+.2*U('mag')),gold:1+.12*U('gro'),cd:1.15*.95**U('utok'),ar:.88+.07*U('obl'),cr:.02+.03*U('krt'),kd:2+.3*U('kdm'),dur:1+.12*U('trv'),n:U('poc'),reg:.2*U('reg'),arm:U('arm'),luck:1+.1*U('ste'),xp:1+.07*U('xp')};
  G.hp=G.b.hp;G.W[c[2]]=1;calc();for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)chunk(i,j);
@@ -738,7 +738,9 @@ function step(){const dt=DT;tick++;const g=G;if(g.over){g.endT-=dt;fly(dt);if(g.
 function fly(dt){const g=G;for(const p of g.pt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vz-=340*dt;p.z+=p.vz*dt;if(p.z<=0){p.d=1;const c=chunks.get(Math.floor(p.x/CK)+','+Math.floor(p.y/CK));if(c){const x=c.getContext('2d');x.globalAlpha=.9;x.fillStyle='#8a0c17';x.fillRect((p.x%CK+CK)%CK|0,(p.y%CK+CK)%CK|0,p.s+1,p.s)}}}g.pt=g.pt.filter(p=>!p.d);
  for(const b of g.gb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vz-=340*dt;b.z+=b.vz*dt;b.r+=b.vr*dt;if(b.z<=0){b.d=1;tx.clearRect(0,0,24,24);tx.save();tx.translate(12,12);tx.rotate(b.r);tx.drawImage(b.s.c[0],b.sx,b.sy,b.w,b.h,-b.w/2|0,-b.h/2|0,b.w,b.h);tx.restore();stamp(SPL[R()*8|0],b.x,b.y,.8);stamp(tmp,b.x,b.y,.95)}}g.gb=g.gb.filter(b=>!b.d);
  for(const n of g.nm){n.t-=dt;n.y-=26*dt}g.nm=g.nm.filter(n=>n.t>0);for(const f of g.fx_)f.t-=dt;g.fx_=g.fx_.filter(f=>f.t>0)}
-function take(k){sfx('pick');G.s[k.t]=(G.s[k.t]||0)+1;if(k.t=='gros')G.gold+=(5+G.t/80)*G.b.gold*GB[S.o.sp];if(k.t=='kolac')G.hp=Math.min(G.m.hp,G.hp+G.m.hp*.35);if(k.t=='podkova')for(const m of G.gm)m.f=Math.max(1,m.f);if(k.t=='medovina')amokGo();if(k.t=='truhla'&&!demo)chest()}
+// coins are whole numbers; the fraction from bonuses waits in G.cents for the next pickup
+function coins(v){v+=G.cents;const n=Math.floor(v+1e-9);G.cents=Math.max(0,v-n);G.gold+=n}
+function take(k){sfx('pick');G.s[k.t]=(G.s[k.t]||0)+1;if(k.t=='gros')coins((5+G.t/80)*G.b.gold*GB[S.o.sp]);if(k.t=='kolac')G.hp=Math.min(G.m.hp,G.hp+G.m.hp*.35);if(k.t=='podkova')for(const m of G.gm)m.f=Math.max(1,m.f);if(k.t=='medovina')amokGo();if(k.t=='truhla'&&!demo)chest()}
 /* ---------- input ---------- */
 const K={},ptr=new Map();let padMove=[0,0],mouse=null,pad0=[],dev='mouse'; // dev: the input used last drives the hero
 const editable=()=>document.querySelector('.ov:not([hidden])');
@@ -888,7 +890,7 @@ function levelUp(){const d=draft(R()<(G.m.luck-1)*.6?4:3);G.q--;if(!d.length){G.
 function cards(d){cur=d;$('lt').textContent=`${t_('Úroveň')} ${G.lvl-G.q}`;$('cards').innerHTML=d.map((o,i)=>`<button id="k${i}" class="${o[2]?'':'new'}">${img(o[0])}<b class="t">${t_(o[1]?WP[o[0]].n:PS[o[0]][0])}</b><em>${o[2]?t_('Úroveň')+' '+(o[2]+1):t_('Nové')}</em><span>${desc(o)}</span></button>`).join('');$('cards').onclick=e=>{const b=e.target.closest('button');if(b){give(cur[+b.id[1]]);next()}};$('rr').textContent=`${t_('Přehodit')} (${G.rer})`;$('rr').disabled=!G.rer;$('rr').hidden=$('sk').hidden=false}
 function next(){if(G.q)levelUp();if(!G.q||S.o.auto)show(null)}
 $('rr').onclick=()=>{if(G.rer){G.rer--;cards(draft(cur.length));$('k0')?.focus()}};$('sk').onclick=()=>{G.gold+=5;next()};
-function chest(){const g=G;G.gold+=20*G.b.gold*GB[S.o.sp];sfx('level');const ev=Object.keys(g.W).find(k=>g.W[k]>=6&&!g.ev[k]&&g.P[WP[k].ev]);let res=[];
+function chest(){const g=G;coins(20*G.b.gold*GB[S.o.sp]);sfx('level');const ev=Object.keys(g.W).find(k=>g.W[k]>=6&&!g.ev[k]&&g.P[WP[k].ev]);let res=[];
  if(ev){g.ev[ev]=1;res=[[ev,t_(WP[ev].en),t_('Vyvinuto'),t_(WP[ev].ed)]];msg(t_(WP[ev].en)+'!')}else for(let i=R()<.08*G.m.luck?5:R()<.25*G.m.luck?3:1;i>0;i--){const o=options().filter(o=>o[2]);const x=o.length?pick(o):null;if(!x){g.gold+=25;continue}res.push([x[0],t_(x[1]?WP[x[0]].n:PS[x[0]][0]),t_('Úroveň')+' '+(x[2]+1),desc(x)]);give(x)}
  hud(1);if(S.o.auto||G.auto||!res.length){toast(res.length?t_('Truhla')+': '+res.map(r=>r[1]).join(', '):t_('Truhla')+': '+t_('groše'));return}
  $('lt').textContent=t_(ev?'Zbraň se proměnila':'Truhla');$('cards').innerHTML=res.map((r,i)=>`<button id="k${i}">${img(r[0])}<b class="t">${r[1]}</b><em>${r[2]}</em><span>${r[3]}</span></button>`).join('');$('cards').onclick=e=>{if(e.target.closest('button'))next()};$('rr').hidden=true;$('sk').hidden=true;show('lvl')}
@@ -898,7 +900,7 @@ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.
 function openPause(){opts();hints();sheet();$('pt').textContent=t_(demo?'Ovládání':'Pauza');$('res').textContent=t_(demo?'Zpět':'Zpět do pole');$('quit').hidden=demo;show('pause')}
 const closePause=()=>show(demo?'menu':null);
 $('bp').onclick=openPause;$('res').onclick=closePause;$('bhelp').onclick=openPause;$('quit').onclick=()=>finish(false,1);$('bs').onclick=e=>{S.o.snd=S.o.snd?0:1;save();vol();toast(t_(S.o.snd?'Zvuk zapnut':'Zvuk vypnut'));$('bs').blur()};
-function finish(win,quit){const g=G;g.done=1;const ng=Math.floor(g.gold-(g.paid||0));S.gold+=ng;g.paid=(g.paid||0)+ng;S.best.k=Math.max(S.best.k,g.kills);S.best.t=Math.max(S.best.t,g.t);record(g,win?'win':quit?'quit':'dead',g.paid);save();
+function finish(win,quit){const g=G;g.done=1;const ng=g.gold-(g.paid||0);S.gold+=ng;g.paid=(g.paid||0)+ng;S.best.k=Math.max(S.best.k,g.kills);S.best.t=Math.max(S.best.t,g.t);record(g,win?'win':quit?'quit':'dead',g.paid);save();
  $('et').textContent=t_(win?'Poledne odbilo. Pole je tvoje.':quit?'Utekl jsi z pole':'Pole tě pohltilo');
  $('sum').innerHTML=[[nf(g.kills),'zabitých'],[mmss(g.t),'v poli'],[g.lvl,'úroveň'],['+'+nf(ng),'grošů'],[nf(S.best.k),'rekord zabitých'],...(stN('runs')>1?[[mmss(stN('time')/stN('runs')),'průměrná výdrž']]:[])].map(a=>`<div><b>${a[0]}</b>${t_(a[1])}</div>`).join('');
  const D=Object.entries(g.dmgBy).sort((a,b)=>b[1]-a[1]),M=D[0]?.[1]||1;$('dm').innerHTML=D.map(([k,v])=>`<div>${img(k)}<span>${t_(g.ev[k]?WP[k].en:WP[k].n)}</span><i style="width:${v/M*100}%"></i><span>${nf(v)}</span></div>`).join('');$('cont').hidden=!win;show('end')}
