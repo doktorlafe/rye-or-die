@@ -1,7 +1,7 @@
 {
 'use strict';
 for(const[k,f]of[['RyeSim','sim.js'],['RyeNet','net.js']])if(!globalThis[k]){document.body.textContent=`Rye or Die: ${f} is missing / chybí ${f}`;throw Error(f+' is missing')}
-const VERSION='0.6.0'; // bump with every release; shown in the menu and on the pause screen
+const VERSION='0.6.1'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */

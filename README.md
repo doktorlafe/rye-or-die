@@ -38,6 +38,7 @@ Prices and effects live in `UP` in `sim.js` and `upCost` in `game.js`, the base 
 - `net.js`: format of the online messages, shared by the page and the server
 - `server/`: online server
 - `game.js`: drawing, sound, input, translations and saves (`localStorage`)
+- `desktop/`: the Windows program, see [its README](desktop/README.md)
 - `test/`: simulation tests, run with `node --test`
 
 ## Deploy with Caddy

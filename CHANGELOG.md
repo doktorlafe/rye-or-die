@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+- Much faster drawing with a full horde: all sprites, blood and projectiles go to the graphics card in one call. On Intel HD Graphics 630 a whole frame with 2,500 enemies takes about 9 ms instead of 37.
+- F3 shows frames per second, the time spent in the simulation and in drawing, and the graphics card in use.
+- `desktop/`: the game as a Windows program (Electron).
+
 ## 0.6.0
 - Online co-op for two to four players ("Po síti" in the menu): one opens a room, the others join with its code or link. Each has their own screen.
 - The server (`server/`) runs the whole game. Browsers send only directions and choices.
