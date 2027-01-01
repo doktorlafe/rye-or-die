@@ -1,6 +1,6 @@
 {
 'use strict';
-const VERSION='0.3.2'; // bump with every release; shown in the menu and on the pause screen
+const VERSION='0.3.3'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */
@@ -869,8 +869,8 @@ function post(real){const want=am()&&!demo&&!G.over?1:0;fxI+=(want-fxI)*Math.min
 /* ---------- hud and screens ---------- */
 window.__fx=()=>[fxI,!!GLx,F.hidden];
 let mT=0,tT=0;const msg=s=>{if(demo)return;$('msg').textContent=s;$('msg').style.opacity=1;clearTimeout(mT);mT=setTimeout(()=>$('msg').style.opacity=0,1500)},toast=s=>{$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(tT);tT=setTimeout(()=>$('toast').style.opacity=0,1800)};
-const p2=n=>(''+n).padStart(2,'0'),clock=t=>{const s=42480+(t|0);return(s/3600%24|0)+':'+p2(s/60%60|0)+':'+p2(s%60)},mmss=t=>(t/60|0)+':'+p2(t%60|0),nf=n=>Math.floor(n).toLocaleString(en()?'en-US':'cs-CZ');
-function hud(full){if(demo)return;const g=G;$('xp').firstChild.style.width=100*g.xp/need(g.lvl)+'%';$('am').className=am()?'on':'';$('am').firstChild.style.width=(am()?g.amT/7:g.amok/g.amN)*100+'%';$('clk').textContent=clock(g.t);$('st').innerHTML=`${t_('Úroveň')} ${g.lvl}<br>${nf(g.kills)} ${t_('zabito')}<br>${nf(g.E.length)} ${t_('v poli')}<br>${nf(g.gold)} ${t_('grošů')}`;
+const p2=n=>(''+n).padStart(2,'0'),mmss=t=>(t/60|0)+':'+p2(t%60|0),nf=n=>Math.floor(n).toLocaleString(en()?'en-US':'cs-CZ');
+function hud(full){if(demo)return;const g=G;$('xp').firstChild.style.width=100*g.xp/need(g.lvl)+'%';$('am').className=am()?'on':'';$('am').firstChild.style.width=(am()?g.amT/7:g.amok/g.amN)*100+'%';$('clk').textContent=hms(g.t);$('st').innerHTML=`${t_('Úroveň')} ${g.lvl}<br>${nf(g.kills)} ${t_('zabito')}<br>${nf(g.E.length)} ${t_('v poli')}<br>${nf(g.gold)} ${t_('grošů')}`;
  $('boss').hidden=!g.boss;if(g.boss){$('boss').firstChild.textContent=t_(g.boss.boss);$('boss').querySelector('i').style.width=100*Math.max(0,g.boss.hp/g.boss.mh)+'%'}
  if(full)$('inv').innerHTML=Object.keys(g.W).map(k=>`<span class="${g.ev[k]?'e':''}">${img(k)}<b>${g.ev[k]?'★':g.W[k]}</b></span>`).join('')+Object.keys(g.P).map(k=>`<span>${img(k)}<b>${g.P[k]}</b></span>`).join('')}
 const spl=v=>dec(v)+'×',dec=v=>en()?''+v:(''+v).replace('.',',');

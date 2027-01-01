@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3
+- The run timer counts up from 0:00 instead of showing the time of day from 11:48.
+
 ## 0.3.2
 - Saved game screen: export your progress to an encrypted file or text and import it elsewhere.
 - Altered or damaged saves are refused. An import shows both saves before replacing anything and can be undone.
