@@ -1,6 +1,6 @@
 {
 'use strict';
-const VERSION='0.3.1'; // bump with every release; shown in the menu and on the pause screen
+const VERSION='0.3.2'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */
@@ -10,6 +10,32 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S={...S,...d,o:{...S.o,..
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 /* ---------- language: Czech text is the key, English the value ---------- */
 const EN_={
+ "Uložená hra": "Saved game",
+ "Export": "Export",
+ "Import": "Import",
+ "Groše, hrdinové, vylepšení, rekordy i statistiky v jednom zašifrovaném souboru. Přeneseš je do jiného prohlížeče nebo na jiný počítač.": "Coins, heroes, upgrades, records and statistics in one encrypted file. Take it to another browser or computer.",
+ "Vyber soubor, nebo vlož zkopírovaný text. Nahradí tvůj současný postup, nastavení hry zůstane.": "Choose a file or paste the copied text. It replaces your current progress; game settings stay.",
+ "Stáhnout soubor": "Download file",
+ "Zkopírovat text": "Copy text",
+ "Vybrat soubor": "Choose file",
+ "Načíst vložený text": "Load pasted text",
+ "Sem vlož text uložené hry": "Paste the saved game text here",
+ "Zkopírováno.": "Copied.",
+ "Kopírování nevyšlo. Text je označený níže, zkopíruj ho ručně.": "Copying failed. The text is selected below, copy it by hand.",
+ "Soubor je připravený ke stažení.": "The file is ready to download.",
+ "Tohle není uložená hra z Rye or Die.": "This is not a Rye or Die saved game.",
+ "Uložená hra je poškozená nebo ji někdo upravil. Nic se nezměnilo.": "The saved game is damaged or has been altered. Nothing was changed.",
+ "Uložená hra je z novější verze. Nejdřív obnov stránku.": "The saved game is from a newer version. Reload the page first.",
+ "Šifrování funguje jen přes HTTPS.": "Encryption only works over HTTPS.",
+ "Teď máš": "You have now",
+ "V souboru je": "The file holds",
+ "uloženo": "saved",
+ "Nahradit postup": "Replace progress",
+ "Zrušit": "Cancel",
+ "Hotovo, postup je načtený.": "Done, your progress is loaded.",
+ "Nic se nezměnilo.": "Nothing was changed.",
+ "Vrátit postup před importem": "Undo the import",
+ "Původní postup je zpátky.": "Your previous progress is back.",
  "Statistiky": "Statistics",
  "Zatím tu nic není. Statistiky se začnou počítat po první hře.": "Nothing here yet. Statistics start with your first run.",
  "Počítá se od": "Counting since",
@@ -716,7 +742,7 @@ function take(k){sfx('pick');G.s[k.t]=(G.s[k.t]||0)+1;if(k.t=='gros')G.gold+=(5+
 /* ---------- input ---------- */
 const K={},ptr=new Map();let padMove=[0,0],mouse=null,pad0=[],dev='mouse'; // dev: the input used last drives the hero
 const editable=()=>document.querySelector('.ov:not([hidden])');
-addEventListener('keydown',e=>{const o=editable();if(o){if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.code)){e.preventDefault();nav(e.code=='ArrowRight'?1:e.code=='ArrowLeft'?-1:0,e.code=='ArrowDown'?1:e.code=='ArrowUp'?-1:0)}if(o.id=='lvl'&&/^Digit[1-4]$/.test(e.code))$('cards').children[e.code[5]-1]?.click();if(o.id=='pause'&&(e.code=='Escape'||e.code=='KeyP')&&!e.repeat)closePause();return}
+addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA')return;const o=editable();if(o){if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.code)){e.preventDefault();nav(e.code=='ArrowRight'?1:e.code=='ArrowLeft'?-1:0,e.code=='ArrowDown'?1:e.code=='ArrowUp'?-1:0)}if(o.id=='lvl'&&/^Digit[1-4]$/.test(e.code))$('cards').children[e.code[5]-1]?.click();if(o.id=='pause'&&(e.code=='Escape'||e.code=='KeyP')&&!e.repeat)closePause();return}
  K[e.code]=1;if(/^(Arrow|Key[WASD])/.test(e.code)&&dev!='keys'){dev='keys';hints()}if(/^Arrow|Space/.test(e.code))e.preventDefault();if(/^Digit[1-6]$/.test(e.code))setSpd(e.code[5]-1);if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat)openPause()});
 addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0;ptr.clear();if(!demo&&!editable()&&!G.over)openPause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!demo&&!editable()&&!G.over)openPause()});
@@ -851,7 +877,7 @@ const spl=v=>dec(v)+'×',dec=v=>en()?''+v:(''+v).replace('.',',');
 const spdBar=()=>{$('spd').innerHTML=SPD.map((v,i)=>`<button id="s${i}" aria-pressed="${i==S.o.sp}">${spl(v)}</button>`).join('')};spdBar();
 function setSpd(i){S.o.sp=cl(i,0,5);save();[...$('spd').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==S.o.sp))}setSpd(S.o.sp);
 $('spd').onclick=e=>{const b=e.target.closest('button');if(b){setSpd(+b.id[1]);b.blur();toast(GB[S.o.sp]>1?`${t_('Rychlost')} ${spl(SPD[S.o.sp])}, ${t_('groše')} +${Math.round(GB[S.o.sp]*100-100)}${en()?'':' '}%`:`${t_('Rychlost')} ${spl(SPD[S.o.sp])}`)}};
-const show=id=>{openT=performance.now();navLock=true;for(const o of document.querySelectorAll('.ov'))o.hidden=o.id!=id;if(id)$(id).scrollTop=0;$('hud').hidden=demo;hints();C.style.cursor=demo||id?'':'none';for(const k in K)K[k]=0;ptr.clear();paused=!!id&&id!='menu'&&id!='shop'&&id!='stats'||(!demo&&!!id);if(id)setTimeout(()=>$(id).querySelector('button:not(:disabled)')?.focus({preventScroll:true}),30);else document.activeElement?.blur()};
+const show=id=>{openT=performance.now();navLock=true;for(const o of document.querySelectorAll('.ov'))o.hidden=o.id!=id;if(id)$(id).scrollTop=0;$('hud').hidden=demo;hints();C.style.cursor=demo||id?'':'none';for(const k in K)K[k]=0;ptr.clear();paused=!!id&&id!='menu'&&id!='shop'&&id!='stats'&&id!='save'||(!demo&&!!id);if(id)setTimeout(()=>$(id).querySelector('button:not(:disabled)')?.focus({preventScroll:true}),30);else document.activeElement?.blur()};
 function options(){const g=G,o=[],nw=Object.keys(g.W).length,np=Object.keys(g.P).length;for(const k in WP){const l=g.W[k];if(l?l<6:nw<5)o.push([k,1,l||0,l?2:1.1])}for(const k in PS){const l=g.P[k];if(l?l<5:np<5){const pair=Object.keys(g.W).some(w=>WP[w].ev==k);o.push([k,0,l||0,(l?1.3:1)*(pair?1.6:1)])}}return o}
 function draft(n){const o=options(),r=[];while(r.length<n&&o.length){let s=o.reduce((a,b)=>a+b[3],0)*R(),i=0;while((s-=o[i][3])>0&&i<o.length-1)i++;r.push(o.splice(i,1)[0])}return r}
 const give=([k,w])=>{const g=G;if(w){g.W[k]=(g.W[k]||0)+1}else{g.P[k]=(g.P[k]||0)+1;calc();if(k=='chleba')g.hp=Math.min(g.m.hp,g.hp+45)}hud(1)};
@@ -927,6 +953,42 @@ function stats(){const t=S.st,N=stN,n=N('runs'),top=(q,c=8)=>Object.entries(t.m[
  +sec('Souhrn','<div class="sheet">'+[['Čas v poli',hms(N('time'))],['Nachozeno',dec(Math.round(N('way')/1200)/10)+' km'],['Celkové poškození',nf(N('dmg'))],['Utržené zranění',nf(N('taken'))],['Nejsilnější rána',nf(t.b.max)],['Kritických zásahů',nf(N('crit'))],['Nejvyšší úroveň',t.b.lvl],['Zabitých bossů',nf(N('boss'))],['Zabitých obrů',nf(N('big'))],['Spuštěných Amoků',nf(N('amok'))],['Vyvinutých zbraní',nf(N('evo'))],['Otevřených truhel',nf(N('truhla'))],['Sebraných drahokamů',nf(N('gems'))],['Vydělaných grošů',nf(N('gold'))],['Snědených koláčů',nf(N('kolac'))],['Vypitých medovin',nf(N('medovina'))],['Rozbitých snopů',nf(N('prop'))],['Druhých dechů',nf(N('wind'))]].map(([a,b])=>`<div>${t_(a)}<b>${b}</b></div>`).join('')+'</div>')
  +sec('Poslední hry','<div class="runs">'+t.h.slice(0,10).map(h=>`<div><span>${t_(CH[h[3]]?.[0]||'')}</span><b>${mmss(h[0])}</b><span>${t_('Úroveň')} ${h[2]}</span><span>${nf(h[1])} ${t_('zabitých')}</span><span>${res(h)}${h[5]?': '+who(h[5]):''}</span></div>`).join('')+'</div>')}
 let armed=0;$('rst').onclick=()=>{if(!armed){armed=1;$('rst').textContent=t_('Opravdu vynulovat?');return}delete S.st;save();stats();$('stats').scrollTop=0;$('stats').querySelector('[data-close]').focus()};
+/* ---------- export and import ----------
+ The text is "RYEORDIE1." + base64url(12-byte IV + AES-GCM ciphertext). GCM rejects any changed byte.
+ The key ships with the game, so this stops casual editing, not someone who reads the source. Real protection needs a server. */
+const MAGIC='RYEORDIE1.',PREV=KEY+'_prev',SAVEV=1;
+const aes=async()=>{if(!globalThis.crypto?.subtle)throw Error('Šifrování funguje jen přes HTTPS.');
+ return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(['polednice','zito',KEY,'kosa'].reverse().join('~'))),'AES-GCM',false,['encrypt','decrypt'])};
+async function pack(){const k=await aes(),iv=crypto.getRandomValues(new Uint8Array(12)),{gold,up,ch,own,best,st}=S,c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({v:SAVEV,game:VERSION,at:Date.now(),s:{gold,up,ch,own,best,st}}))));
+ let b='';for(const x of[...iv,...c])b+=String.fromCharCode(x);return MAGIC+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpack(txt){txt=txt.replace(/\s+/g,'');if(!txt.startsWith(MAGIC))throw Error('Tohle není uložená hra z Rye or Die.');const k=await aes();let d;
+ try{const a=Uint8Array.from(atob(txt.slice(MAGIC.length).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12))))}catch{throw Error('Uložená hra je poškozená nebo ji někdo upravil. Nic se nezměnilo.')}
+ if(d.v>SAVEV)throw Error('Uložená hra je z novější verze. Nejdřív obnov stránku.');return{at:+d.at||0,game:/^[\d.]{1,12}$/.test(d.game)?d.game:'',s:clean(d.s||{})}}
+// keep only known keys and sane numbers: these values end up in the page and in the simulation
+const nn=(v,m=1e15)=>Number.isFinite(v)?cl(v,0,m):0,only=(o,keys,m)=>{const q={};for(const k of keys)if(o&&Object.hasOwn(o,k)&&nn(o[k],m))q[k]=nn(o[k],m);return q};
+function clean(d){const H=Object.keys(CH),own=H.filter(k=>k=='znec'||Array.isArray(d.own)&&d.own.includes(k)),up={};for(const k in UP){const l=nn(d.up?.[k],UP[k][2])|0;if(l)up[k]=l}
+ const r={gold:Math.floor(nn(d.gold,1e12)),up,own,ch:own.includes(d.ch)?d.ch:'znec',best:{k:nn(d.best?.k),t:nn(d.best?.t)},st:undefined},t=d.st;
+ if(t&&t.n){const W=Object.keys(WP),M=Object.keys(MON),m=t.m||{},K={kill:M,by:M,dmg:W,wr:W,hr:H,ht:H,hk:H,when:[...Array(13).keys()].map(String)};
+  r.st={since:nn(t.since,8e15)||Date.now(),n:only(t.n,['runs','deaths','wins','quits','time','kills','lvl','dmg','gold','evo','crit','taken','way','amok','boss','big','prop','gems','wind','truhla','kolac','medovina']),m:Object.fromEntries(Object.keys(K).map(q=>[q,only(m[q],K[q])])),b:{lvl:nn(t.b?.lvl),max:nn(t.b?.max)},
+   h:(Array.isArray(t.h)?t.h:[]).slice(0,50).filter(h=>Array.isArray(h)&&H.includes(h[3])&&['win','dead','quit'].includes(h[4])).map(h=>[nn(h[0]),nn(h[1]),nn(h[2]),h[3],h[4],M.includes(h[5])?h[5]:''])}}
+ return r}
+let pend=null;
+const say=(x,bad)=>{$('vm').textContent=x?t_(x):'';$('vm').className=bad?'bad':''};
+const brief=s=>{const n=Object.values(s.up).reduce((a,b)=>a+b,0);return`${nf(s.gold)} ${t_('grošů')}, ${t_('Úroveň postavy').toLowerCase()} ${n}, ${t_('Hrdinové').toLowerCase()} ${s.own.length}/${Object.keys(CH).length}, ${t_('nejdelší výdrž')} ${mmss(s.best.t)}, ${t_('her')}: ${nf(s.st?.n?.runs||0)}`};
+function saveUI(){let u=null;try{u=localStorage.getItem(PREV)}catch{}$('vt').placeholder=t_('Sem vlož text uložené hry');$('vu').hidden=!u||!!pend;$('vc').hidden=!pend;
+ if(pend){$('v1').textContent=`${t_('Teď máš')}: ${brief(S)}.`;$('v2').textContent=`${t_('V souboru je')}: ${brief(pend.s)}${pend.at?`, ${t_('uloženo')} ${new Date(pend.at).toLocaleString(en()?'en-GB':'cs-CZ',{dateStyle:'medium',timeStyle:'short'})}`:''}.`}}
+function openSave(){audio();pend=null;say('');$('vt').value='';saveUI();show('save')}
+async function offer(txt){pend=null;say('');try{pend=await unpack(txt)}catch(e){say(e.message,1)}saveUI();if(pend){$('vy').focus();$('vc').scrollIntoView({block:'nearest'})}}
+function use(s){let old=JSON.stringify(S);S={...S,...s,o:S.o};save();try{localStorage.setItem(PREV,old)}catch{}newRun(S.ch,true);chr()}
+$('bsv').onclick=openSave;
+$('vd').onclick=async()=>{try{const u=URL.createObjectURL(new Blob([await pack()],{type:'text/plain'})),a=document.createElement('a'),d=new Date();a.href=u;a.download=`rye-or-die-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.save.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3);say('Soubor je připravený ke stažení.')}catch(e){say(e.message,1)}};
+$('vk').onclick=async()=>{let x;try{x=await pack()}catch(e){say(e.message,1);return}try{await navigator.clipboard.writeText(x);say('Zkopírováno.')}catch{$('vt').value=x;$('vt').focus();$('vt').select();say('Kopírování nevyšlo. Text je označený níže, zkopíruj ho ručně.',1)}};
+$('vf').onclick=()=>$('vi').click();
+$('vi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)offer(f.size>1e6?'':await f.text())};
+$('vl').onclick=()=>offer($('vt').value);
+$('vy').onclick=()=>{if(!pend)return;const s=pend.s;pend=null;use(s);$('vt').value='';saveUI();say('Hotovo, postup je načtený.');$('vu').focus()};
+$('vn').onclick=()=>{pend=null;saveUI();say('Nic se nezměnilo.');$('vf').focus()};
+$('vu').onclick=()=>{try{const s=JSON.parse(localStorage.getItem(PREV));if(!s)return;use({st:undefined,...s});localStorage.removeItem(PREV);saveUI();say('Původní postup je zpátky.');$('vd').focus()}catch{}};
 /* ---------- sound ---------- */
 let A=null,mst,nb,out,mus;const last={};
 function audio(){if(A){A.resume?.().catch(()=>{});return}try{A=new(window.AudioContext||webkitAudioContext)();mst=A.createDynamicsCompressor();const g=A.createGain();mst.connect(g);g.connect(A.destination);mst.g=g;out=mst;mus=A.createBiquadFilter();mus.type='lowpass';mus.frequency.value=18000;mus.connect(mst);vol();nb=A.createBuffer(1,A.sampleRate*.5,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;A.nt=A.currentTime+.1;A.st=0;setInterval(music,60)}catch{A=null}}

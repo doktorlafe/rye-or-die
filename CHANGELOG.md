@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+- Saved game screen: export your progress to an encrypted file or text and import it elsewhere.
+- Altered or damaged saves are refused. An import shows both saves before replacing anything and can be undone.
+
 ## 0.3.1
 - Statistics screen, in the menu and after a run: runs, deaths, wins, average and longest survival, when and to what you die, kills by monster, damage by weapon, heroes, recent runs and totals.
 - A run left by closing the tab is counted on the next visit.
