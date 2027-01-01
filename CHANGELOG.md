@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+- Fix: during a Rampage the browser smoothed the whole picture on larger screens, so everything looked blurry. Pixels stay sharp now; only the intended blur towards the edges is left.
+
 ## 0.5.0
 - Two players on one screen ("Ve dvou" in the menu). Each picks a hero and a device: WASD, arrow keys, mouse or a controller.
 - Shared experience and coins. Cards are picked on the run, without a pause, in each player's corner.

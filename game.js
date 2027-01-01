@@ -1,7 +1,7 @@
 {
 'use strict';
 if(!globalThis.RyeSim){document.body.textContent='Rye or Die: sim.js is missing / chybí sim.js';throw Error('sim.js is missing')}
-const VERSION='0.5.0'; // bump with every release; shown in the menu and on the pause screen
+const VERSION='0.5.1'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */
@@ -798,8 +798,13 @@ try{const gl=F.getContext('webgl',{alpha:false,antialias:false,depth:false});if(
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  const U={};for(const k of['i','t','b','w','n','m','as'])U[k]=gl.getUniformLocation(p,k);GLx={gl,U};F.addEventListener('webglcontextlost',()=>{GLx=null;F.hidden=true})}}catch(e){console.warn('Rage effect off:',e.message);GLx=null}
+// Canvas pixels per game pixel. It must divide SC, or the browser stretches pixels unevenly.
+// Full resolution up to 4 Mpx; a slow graphics card steps down, which makes the effect coarser but never blurry.
+let fxCut=0,fxMs=16;
+function fxRes(){const D=[];for(let k=SC;k>0;k--)if(SC%k==0&&(k==1||VW*VH*k*k<4e6))D.push(k);return soft?1:D[Math.min(fxCut,D.length-1)]}
 function post(real){const want=am()&&!demo&&!G.over?1:0;fxI+=(want-fxI)*Math.min(1,real*(want?7:3));if(fxI<.01&&!want)fxI=0;fxBeat=Math.max(0,fxBeat-real*3.2);fxShock+=real*1.5;
- if(!fxOn()||!fxI){F.hidden=true;return}const{gl,U}=GLx,k=soft?1:Math.min(SC,2),w=VW*k,h=VH*k;if(F.width!=w||F.height!=h){F.width=w;F.height=h}F.style.width=C.style.width;F.style.height=C.style.height;F.hidden=false;
+ if(!fxOn()||!fxI){F.hidden=true;return}const{gl,U}=GLx,k=fxRes(),w=VW*k,h=VH*k;if(F.width!=w||F.height!=h){F.width=w;F.height=h}F.style.width=C.style.width;F.style.height=C.style.height;F.hidden=false;
+ fxMs+=(real*1000-fxMs)*.04;if(fxMs>26&&k>1){fxCut++;fxMs=16}
  gl.viewport(0,0,w,h);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,C);gl.uniform1f(U.i,fxI*(calm?.6:1));gl.uniform1f(U.t,G.t%10);gl.uniform1f(U.b,calm?0:fxBeat);gl.uniform1f(U.w,fxShock);gl.uniform1f(U.n,soft||calm?2:6);gl.uniform1f(U.m,calm?0:1);gl.uniform1f(U.as,VW/VH);gl.drawArrays(gl.TRIANGLES,0,3)}
 /* ---------- hud and screens ---------- */
 window.__fx=()=>[fxI,!!GLx,F.hidden];
