@@ -70,6 +70,8 @@ const MSG={
  back(ws,m){if(m.proto!=PROTO)return fail(ws,'version');if(ws.room)return;const r=rooms.get(String(m.code)),p=r?.pl.find(p=>p.key===m.key);if(!p)return fail(ws,'lost');r.back(ws,p)},
  map(ws,m,r,p){if(r&&!r.run&&r.pl.find(q=>q.ws)==p){r.map=mapOf(m.map);r.lobby()}},
  hero(ws,m,r,p){if(r&&!r.run){p.ch=hero(m.ch);r.lobby()}},
+ // used from the next run on
+ up(ws,m,r,p){if(p){p.up=upgrades(m.up);p.pool=poolOf(m.pool)}},
  name(ws,m,r,p){if(r&&!r.run){p.name=nameOf(m.name);r.lobby()}},
  start(ws,m,r,p){if(r&&r.pl.find(q=>q.ws)==p)r.start()},
  i(ws,m,r,p){if(!r?.run)return;const a=Array.isArray(m.a)?[num(m.a[0],-4e3,4e3),num(m.a[1],-4e3,4e3)]:null;p.at=performance.now();p.inp={x:num(m.x,-1,1),y:num(m.y,-1,1),aim:a&&(a[0]||a[1])?a:null};p.seq=num(m.s,0,1e9)},

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+- Fix: the Forge, Collection and Statistics opened after a run in company left the lobby and ended in the main menu. "Back" now returns to the results, and from there to the lobby.
+- The Forge can be opened from the lobby. What you buy or unlock between runs counts in the next online run; before, it needed joining the lobby again.
+
 ## 0.7.0
 - Five new weapons, each with an evolution: Leaping Sickles, Thunder Candles, Bees, Red Rooster and Wailing Wind. Five new items they need.
 - Second map, the Black Forest, with five new kinds of enemies and four bosses. Defeating Lucifer on the field opens it. Tougher, with 30 % more coins.

@@ -1,7 +1,7 @@
 {
 'use strict';
 for(const[k,f]of[['RyeSim','sim.js'],['RyeNet','net.js']])if(!globalThis[k]){document.body.textContent=`Rye or Die: ${f} is missing / chybí ${f}`;throw Error(f+' is missing')}
-const VERSION='0.7.0'; // bump with every release; shown in the menu and on the pause screen
+const VERSION='0.7.1'; // bump with every release; shown in the menu and on the pause screen
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,TAU=PI*2,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- save ---------- */
@@ -1105,7 +1105,7 @@ const LAG=7,WSURL=globalThis.RYE_SERVER||(location.protocol=='https:'?'wss://':'
 const ERR={version:'Máš jinou verzi než server. Obnov stránku.',full:'Server má plno, zkus to za chvíli.',nocode:'Lobby s tímhle kódem není.',running:'V tomhle lobby už se hraje.',roomfull:'Lobby je plné.',lost:'Spojení se ztratilo a lobby už není.',crash:'Hra na serveru spadla.',badpass:'Nesprávné heslo.',needpass:'Tohle lobby má heslo.',kicked:'Zakladatel tě z lobby vyhodil.',tries:'Moc pokusů, zkus to za chvíli.'};
 const send=o=>{if(net?.ws?.readyState==1)net.ws.send(JSON.stringify(o))};
 function dial(first){const n=net||={on:false,i:0,rtt:0,code:'',key:'',pl:[]};let ws;try{ws=new WebSocket(WSURL)}catch{hangUp();oMsg('Server pro multiplayer tu neodpovídá.',1);return}
- n.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>ws.send(JSON.stringify(first));
+ n.ws=ws;n.up='';ws.binaryType='arraybuffer';ws.onopen=()=>ws.send(JSON.stringify(first));
  n.heard=performance.now();ws.onmessage=e=>{if(net!=n||n.ws!=ws)return;n.heard=performance.now();if(typeof e.data=='string')heard(JSON.parse(e.data));else snapshot(RyeNet.unpack(e.data))};
  ws.onclose=()=>{if(net!=n||n.ws!=ws)return;if(!n.key){hangUp();lobbies=[];room();oMsg('Server pro multiplayer tu neodpovídá.',1);setTimeout(()=>{if(!net&&!$('online').hidden)dial(LIST)},3000);return}
   n.cut||=performance.now();if(performance.now()-n.cut>65e3){gone('lost');return}const s='Spojení vypadlo, zkouším to znovu';n.on?toast(t_(s)):oMsg(s,1);setTimeout(()=>{if(net==n&&n.ws==ws)dial({t:'back',proto:RyeNet.PROTO,code:n.code,key:n.key})},Math.min(4000,500+(performance.now()-n.cut)/4))};
@@ -1116,11 +1116,13 @@ const SEAT=KEY+'_seat',seat=v=>{try{v?sessionStorage.setItem(SEAT,JSON.stringify
 function hangUp(){const n=net;net=null;seat();if(n?.ws){n.ws.onclose=null;try{if(n.ws.readyState==1)n.ws.send('{"t":"leave"}');n.ws.close()}catch{}}clearInterval(n?.timer);for(const i of[0,1])$('co'+i).lastElementChild.hidden=true;$('nk').textContent=''}
 // thrown out of a run: keep the coins, then say why
 function gone(m){if(online())finish(false,1);hangUp();room();oMsg(ERR[m]||m,1);show('online');dial(LIST)}
+// what was bought or unlocked since joining counts from the next run of the lobby
+function tellUp(){if(!net?.key||net.ws?.readyState!=1)return;const o={t:'up',up:S.up,pool:S.un.filter(k=>!MAPS[k])},s=JSON.stringify(o);if(s!=net.up){net.up=s;send(o)}}
 function heard(m){const n=net;if(m.t=='list'){lobbies=m.l;if($('om').dataset.s=='Připojuju se…')oMsg('');if(!n.key)room()}
- else if(m.t=='room'){n.code=m.code;n.name=m.name;n.lock=m.lock;n.map=m.map;want=null;n.key=m.key;n.host=m.host;n.seat=m.i;n.pl=m.pl;seat({code:n.code,key:n.key});if(!n.on)n.cut=0;oMsg('');room();if(demo&&!m.run&&$('online').hidden&&$('end').hidden)show('online')}
+ else if(m.t=='room'){n.code=m.code;n.name=m.name;n.lock=m.lock;n.map=m.map;want=null;n.key=m.key;n.host=m.host;n.seat=m.i;n.pl=m.pl;seat({code:n.code,key:n.key});if(!n.on)n.cut=0;oMsg('');room();tellUp();if(demo&&!m.run&&!$('menu').hidden)show('online')}
  else if(m.t=='go'){if(n.cut&&n.on){n.cut=0;n.q=[];n.hist=[];toast(t_('Zpátky ve hře'));n.off=null;return}n.i=m.i;n.names=m.names||[];n.map=m.map;n.fresh=1}
  else if(m.t=='pong')n.rtt=Math.round(performance.now()-m.n);
- else if(m.t=='end'){if(!n.on)return;Object.assign(G,{t:m.time,kills:m.kills,lvl:m.lvl,gold:m.gold,dmgBy:m.dmgBy,kt:m.kt,s:m.s,won:m.how=='win'});G.pl.forEach((h,i)=>{[h.kills,h.dmg]=m.pl[i];h.ev=m.ev});finish(m.how=='win');n.on=false;$('nk').textContent='';$('co0').lastElementChild.hidden=true}
+ else if(m.t=='end'){if(!n.on)return;Object.assign(G,{t:m.time,kills:m.kills,lvl:m.lvl,gold:m.gold,dmgBy:m.dmgBy,kt:m.kt,s:m.s,won:m.how=='win'});G.pl.forEach((h,i)=>{[h.kills,h.dmg]=m.pl[i];h.ev=m.ev});finish(m.how=='win');n.on=false;tellUp();$('nk').textContent='';$('co0').lastElementChild.hidden=true}
  else if(m.t=='err'){if(n.on){gone(m.m);return}if(m.m=='lost'||m.m=='kicked'||m.m=='crash')n.key='',seat();if(m.m=='needpass')want={code:m.code,name:m.name};room();oMsg(ERR[m.m]||m.m,1);if(want)$('opw').focus();if(!n.key)send(LIST)}}
 function begin(s){const n=net;n.fresh=0;n.on=true;n.q=[];n.hist=[];n.seq=0;n.sent=0;n.cut=0;n.off=null;n.jit=0;duo=null;demo=false;chunks.clear();V={pt:[],gb:[],nm:[],fx:[],ghost:[],k0:0,slowAt:0};slow=0;
  G={map:n.map,tick:s.k,t:s.t,cx:0,cy:0,pl:s.p.map((_,i)=>({i,name:n.names[i]||'',W:{},P:{},ev:{},m:{hp:1,ar:1,n:0,dur:1,sp:68},b:{gold:1},amN:1,q:0,rer:0,offer:null})),E:[],pr:[],eb:[],gm:[],pk:[],pool:[],dmgBy:{},boss:null,lvl:1,xp:0,kills:0,gold:0};
@@ -1209,14 +1211,16 @@ function adopt(s,old){const t=s.st||{},n=t.n||{};s.un=[...new Set([...START,...(
  const c={t:s.best?.t||0,lvl:t.b?.lvl||0,map:'pole',kt:t.m?.kill||{},W:()=>0,n:0,sum:k=>s.tk[k]||0};if(old)for(const k in TASK)if(!s.un.includes(k)&&TASK[k][1](c)>=TASK[k][2])s.un.push(k);if(!s.un.includes(s.map))s.map='pole';return s}
 function book(){const row=(k,sub)=>{const ok=S.un.includes(k),T=TASK[k];return`<div class="${ok?'':'lk'}">${pic(k)}<div><b>${nameOf(k)}</b><br>${ok?sub:`${t_(T[0])}${T[3]?` (${nf(Math.min(T[2],S.tk[({srpy:'kills',rukavice:'crit',ruzenec:'truhla',vcely:'medovina',cesnek:'kolac'})[k]]||0))} / ${nf(T[2])})`:''}`}</div></div>`},sec=(h,o,f)=>`<h3 class="t">${t_(h)} ${Object.keys(o).filter(k=>S.un.includes(k)).length}/${Object.keys(o).length}</h3><div class="bk">${Object.keys(o).map(k=>row(k,f(k))).join('')}</div>`;
  $('bb').innerHTML=`<p>${t_('Do jedné hry si vezmeš nejvýš 5 zbraní a 5 předmětů. Zbraně a předměty odemykáš úkoly a od další hry se objevují na kartách.')} ${t_('Zbraň na úrovni 6 se s uvedeným předmětem promění v truhle z bosse nebo obra.')}</p>`+sec('Zbraně',WP,k=>`${t_(WP[k].d)}<br><em>${t_(WP[k].en)}: ${S.un.includes(WP[k].ev)?nameOf(WP[k].ev):nameOf(WP[k].ev)+' ('+t_('Zamčeno').toLowerCase()+')'}</em>`)+sec('Předměty',PS,k=>t_(PS[k][1]))+sec('Mapy',MAPS,k=>MAPS[k].bosses.map(b=>t_(b[2])).join(', '))}
-$('bbk').onclick=()=>{audio();book();show('book')};$('ebk').onclick=()=>{menu();book();show('book')};
+// these screens return to where they were opened: after a run in company that must not be the main menu, which leaves the lobby
+let from='menu';const visit=id=>{from=['end','online'].find(k=>!$(k).hidden)||'menu';show(id)};
+$('bbk').onclick=()=>{audio();book();visit('book')};$('ebk').onclick=()=>{book();visit('book')};
 $('chr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.id.slice(2);if(!S.own.includes(k)){if(S.gold<CH[k][4]){b.querySelector('small').textContent=`${t_('Chybí')} ${nf(CH[k][4]-S.gold)} ${t_('grošů')}`;return}S.gold-=CH[k][4];S.own.push(k)}S.ch=k;G.pl[0].ch=k;save();chr();$(b.id).focus()};
-$('go').onclick=()=>{duo=null;start()};$('bshop').onclick=()=>{audio();shop();show('shop')};$('es').onclick=()=>{menu();shop();show('shop')};$('bst').onclick=()=>{audio();stats();show('stats')};$('est').onclick=()=>{menu();stats();show('stats')};for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{chr();maps();show('menu')};
+$('go').onclick=()=>{duo=null;start()};$('bshop').onclick=()=>{audio();shop();visit('shop')};$('es').onclick=$('osh').onclick=()=>{shop();visit('shop')};$('bst').onclick=()=>{audio();stats();visit('stats')};$('est').onclick=()=>{stats();visit('stats')};for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{const to=b.closest('#shop,#book,#stats')?from:'menu';from='menu';if(to=='online')room();else if(to=='menu'){chr();maps()}show(to)};
 function shop(){$('gld').textContent=nf(S.gold)+' '+t_('grošů');$('clv').textContent=`${t_('Úroveň postavy')} ${upLvl()}/${upMax}`;
  $('sl').innerHTML=Object.entries(UP).map(([k,u])=>{const l=S.up[k]||0,m=l>=u[2],c=upCost(k,l);return`<button id="u_${k}" class="${m?'max':S.gold<c?'no':''}" aria-disabled="${m||S.gold<c}">${img(u[4])}<b class="t">${t_(u[0])}</b><span class="pp">${Array.from({length:u[2]},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span><span>${t_(u[1])}</span><em>${m?t_('Na maximu'):nf(c)+' '+t_('grošů')}</em></button>`}).join('');
  $('rf').disabled=!upLvl()}
-$('sl').onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-disabled')=='true')return;const k=b.id.slice(2),l=S.up[k]||0;S.gold-=upCost(k,l);S.up[k]=l+1;save();sfx2('pick');shop();$(b.id).focus()};
-$('rf').onclick=()=>{let g=0;for(const k in S.up)if(UP[k])for(let i=0;i<S.up[k];i++)g+=upCost(k,i);S.gold+=g;S.up={};save();shop();$('sl').firstChild.focus()};
+$('sl').onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-disabled')=='true')return;const k=b.id.slice(2),l=S.up[k]||0;S.gold-=upCost(k,l);S.up[k]=l+1;save();tellUp();sfx2('pick');shop();$(b.id).focus()};
+$('rf').onclick=()=>{let g=0;for(const k in S.up)if(UP[k])for(let i=0;i<S.up[k];i++)g+=upCost(k,i);S.gold+=g;S.up={};save();tellUp();shop();$('sl').firstChild.focus()};
 /* the hero's current numbers, shown on the pause screen */
 function sheet(){if(demo){$('stt').innerHTML='';return}const pc=v=>Math.round(v*100)+(en()?'%':' %');$('stt').innerHTML=(online()?[me()]:G.pl).map(h=>{const m=h.m;return(duo?`<h3 class="t" style="color:${PC[h.i]}">${who2(h)}, ${t_(CH[h.ch][0])}</h3>`:'')+[['Síla',pc(m.dmg)],['Rychlost útoku',pc(1/m.cd)],['Kritický zásah',pc(m.cr)],['Drtivost',dec(Math.round(m.kd*10)/10)+'×'],['Velikost útoků',pc(m.ar)],['Výdrž útoků',pc(m.dur)],['Počet střel','+'+m.n],['Zdraví',nf(h.hp)+' / '+nf(m.hp)],['Regenerace',dec(Math.round(m.reg*10)/10)+' / s'],['Zbroj',m.arm],['Rychlost',nf(m.sp)],['Přitažlivost',nf(m.mag)],['Štěstí',pc(m.luck)],['Chamtivost',pc(h.b.gold)],['Učenlivost',pc(m.xp)]].map(([a,b])=>`<div>${t_(a)}<b>${b}</b></div>`).join('')}).join('')}
 /* ---------- statistics ----------
