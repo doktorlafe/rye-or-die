@@ -27,12 +27,14 @@ On upgrade cards: ✕ take, □ reroll, △ skip.
 ## Hero stats
 
 Every hero starts out weak. Coins from the field buy permanent stats in the Smithy: 15 stats plus an extra reroll and a second life, 72 levels in total. All coins can be refunded.
-Prices and effects live in `UP` and `upCost` in `game.js`, the base hero in `newRun`.
+Prices and effects live in `UP` in `sim.js` and `upCost` in `game.js`, the base hero in `createRun`.
 
 ## Files
 
 - `index.html`: page, menus and HUD
-- `game.js`: simulation, drawing, sound, input, translations and saves (`localStorage`)
+- `sim.js`: the simulation alone, no page needed: runs in the browser and in Node, seeded, for the future multiplayer server
+- `game.js`: drawing, sound, input, translations and saves (`localStorage`)
+- `test/`: simulation tests, run with `node --test`
 
 ## Deploy with Caddy
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- The simulation is split from drawing, sound and input into `sim.js`, the first step to multiplayer. Play is unchanged.
+- Fix: gaining several levels at once lost all but the first choice of card.
+- `nasad.sh` deploys `sim.js` too.
+
 ## 0.3.4
 - Coins are whole numbers everywhere. Fractions from bonuses carry over to the next pickup, so no income is lost.
 

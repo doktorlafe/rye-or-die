@@ -23,23 +23,26 @@ esac
 git fetch --quiet --tags origin || chyba "GitHub není dostupný"
 COMMIT="$(git rev-parse --verify --quiet "$REF^{commit}")" || chyba "'$REF' v gitu není"
 [ -d "$CIL" ] || chyba "chybí složka $CIL"
-[ -z "$(git status --porcelain -- index.html game.js)" ] || echo "POZOR: máš necommitnuté změny, ty se nenasadí" >&2
+[ -z "$(git status --porcelain -- index.html game.js sim.js)" ] || echo "POZOR: máš necommitnuté změny, ty se nenasadí" >&2
 [ -z "$(git log --oneline "origin/$VETEV..$VETEV" 2>/dev/null)" ] || echo "POZOR: větev $VETEV má nepushnuté commity, ty se nenasadí" >&2
 
 # Nejdřív všechno připravit a zkontrolovat, až potom přepisovat
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-for f in index.html game.js; do
+# sim.js je ve hře od verze 0.4.0, starší verze ho nemají
+SOUBORY="game.js index.html"
+if git cat-file -e "$COMMIT:sim.js" 2>/dev/null; then SOUBORY="sim.js $SOUBORY"; fi
+for f in $SOUBORY; do
   git show "$COMMIT:$f" > "$TMP/$f" 2>/dev/null || chyba "v '$REF' chybí $f"
   [ -s "$TMP/$f" ] || chyba "$f je prázdný"
 done
 if command -v node >/dev/null; then
-  node --check "$TMP/game.js" || chyba "game.js má chybu v syntaxi, nic se nenasadilo"
+  for f in "$TMP"/*.js; do node --check "$f" || chyba "$(basename "$f") má chybu v syntaxi, nic se nenasadilo"; done
 fi
-for f in game.js index.html; do install -m 644 "$TMP/$f" "$CIL/$f"; done
+for f in $SOUBORY; do install -m 644 "$TMP/$f" "$CIL/$f"; done
 echo "Nasazeno: $(git describe --tags --always "$COMMIT") -> $URL"
 
 # Test je za heslem, takže bez přihlášení musí vracet 401
-for p in / /game.js; do
+for p in / $(printf "/%s " $SOUBORY); do
   kod="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$URL$p" || true)"
   echo "$URL$p -> $kod"
   [ "$kod" = "$CEKAM" ] || chyba "čekal jsem $CEKAM"
