@@ -22,6 +22,8 @@ Then open <http://localhost:8080>. Controllers need HTTPS or localhost.
 | PS4, PS5 | left stick, d-pad | right stick | L1, R1 | Options |
 | Phone | drag a finger | second finger | buttons at the bottom | Pause button |
 
+Two players share one screen ("Two players" in the menu). Each takes WASD (cards: Q E choose, F take, R reroll, X skip), the arrow keys (K L, Enter, M, N), the mouse (click) or a controller (d-pad, ✕, □, △). Stand by a downed partner for 2.5 s to revive them.
+
 On upgrade cards: ✕ take, □ reroll, △ skip.
 
 ## Hero stats

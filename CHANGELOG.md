@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+- Two players on one screen ("Ve dvou" in the menu). Each picks a hero and a device: WASD, arrow keys, mouse or a controller.
+- Shared experience and coins. Cards are picked on the run, without a pause, in each player's corner.
+- A downed hero gets up when the other one stays close for 2.5 seconds. The run ends when both are down.
+- With two heroes the horde is larger and tougher. Runs of two keep their own record and stay out of the statistics.
+- Playing alone is unchanged.
+
 ## 0.4.0
 - The simulation is split from drawing, sound and input into `sim.js`, the first step to multiplayer. Play is unchanged.
 - Fix: gaining several levels at once lost all but the first choice of card.
