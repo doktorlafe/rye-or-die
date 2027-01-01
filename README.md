@@ -47,13 +47,20 @@ rye.example.com {
     root * /srv/rye-or-die
     encode zstd gzip
     header Cache-Control "no-cache"
+    reverse_proxy /ws rye-or-die-main-server:8080
     file_server
 }
 ```
 
 ## Online server
 
-Node.js 20 or newer, one dependency (`ws`). It needs `sim.js` and `net.js` in the folder above `server/`.
+Runs in Docker Compose (`compose.yaml`, `server/Dockerfile`). `nasad.sh` builds and starts one server per branch, `rye-or-die-test-server` and `rye-or-die-main-server`, on the Docker network of the Caddy container. No port is published. Caddy needs one line in the site block: `reverse_proxy /ws rye-or-die-test-server:8080`.
+
+- Log: `docker logs -f rye-or-die-test-server-1`
+- State: `docker exec rye-or-die-test-server-1 wget -qO- http://127.0.0.1:8080/health`
+- An unchanged server is left running on the next deploy. A changed one restarts, which ends the runs in progress.
+
+Without Docker: Node.js 20 or newer, one dependency (`ws`). It needs `sim.js` and `net.js` in the folder above `server/`.
 
 ```
 cd server && npm ci --omit=dev && node server.js

@@ -2,6 +2,7 @@
 
 ## 0.6.2
 - "Multiplayer" in the menu opens a list of lobbies on the server. Open your own with a name and an optional password, or join one. Code and link still work, and the host can remove a player.
+- The online server runs in Docker Compose, and `nasad.sh` starts it together with the page.
 - Nicknames in the lobby, above the heroes and in the results.
 - Steadier connection: the picture adapts to an uneven network, a silent connection is noticed, and the seat survives a reload of the page.
 
