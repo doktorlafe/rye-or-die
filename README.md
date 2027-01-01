@@ -24,6 +24,11 @@ Then open <http://localhost:8080>. Controllers need HTTPS or localhost.
 
 On upgrade cards: ✕ take, □ reroll, △ skip.
 
+## Hero stats
+
+Every hero starts out weak. Coins from the field buy permanent stats in the Smithy: 15 stats plus an extra reroll and a second life, 72 levels in total. All coins can be refunded.
+Prices and effects live in `UP` and `upCost` in `game.js`, the base hero in `newRun`.
+
 ## Files
 
 - `index.html`: page, menus and HUD
