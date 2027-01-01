@@ -1,0 +1,22 @@
+# Online server. Normally started by nasad.sh, which fills in the variables.
+# By hand: NAME=rye-or-die-test SERVER_PORT=8095 docker compose -p rye-or-die-test up -d --build --wait
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: ${NAME:?}-server
+    restart: unless-stopped
+    environment:
+      ORIGINS: ${ORIGINS:-}
+      MAX_ROOMS: ${MAX_ROOMS:-10}
+    # Only on this machine: Caddy (network_mode: host) passes /ws on to it
+    ports: ["127.0.0.1:${SERVER_PORT:?}:8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}

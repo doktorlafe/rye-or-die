@@ -1,0 +1,9 @@
+{
+  "name": "rye-or-die-server",
+  "private": true,
+  "description": "Online co-op server for Rye or Die",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.23.4" }
+}

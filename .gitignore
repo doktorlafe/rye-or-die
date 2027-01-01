@@ -1,3 +1,8 @@
 .remember/
 .DS_Store
 *.log
+# staré kopie verzí, historie je v gitu (tagy)
+versions/
+node_modules/
+desktop/game/
+desktop/dist/
