@@ -987,7 +987,7 @@ $('ojoin').onclick=()=>{const c=$('oc').value.trim().toUpperCase();if(/^[A-Z]{4}
 $('oc').onkeydown=e=>{if(e.key=='Enter')$('ojoin').click()};
 $('oh').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;S.ch=c;save();if(net?.key)send({t:'hero',ch:c});else room();$('oh_'+c)?.focus()};
 $('ogo').onclick=()=>send({t:'start'});$('oleave').onclick=()=>{hangUp();oMsg('');room();$('onew').focus()};$('oback').onclick=()=>{menu()};
-$('ocopy').onclick=async()=>{const u=`${location.origin}${location.pathname}?room=${net.code}`;try{await navigator.clipboard.writeText(u);oMsg('Odkaz je zkopírovaný.')}catch{oMsg(u)}};
+$('ocopy').onclick=async()=>{const u=`${globalThis.RYE_PAGE||location.origin+location.pathname}?room=${net.code}`;try{await navigator.clipboard.writeText(u);oMsg('Odkaz je zkopírovaný.')}catch{oMsg(u)}};
 $('bduo').onclick=openDuo;$('dgo').onclick=()=>{duo=crew.map(p=>({...p}));start()};
 function start(){audio();newRun(S.ch,false);for(const i of[0,1]){const e=$('co'+i);e.firstElementChild.hidden=e.lastElementChild.hidden=true}show(null);hud(1);msg(t_('Do poledne zbývá 12 minut'))}
 function menu(){if(net)hangUp();duo=null;newRun(S.ch,true);chr();show('menu')}

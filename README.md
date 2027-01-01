@@ -63,7 +63,7 @@ cd server && npm ci --omit=dev && node server.js
 - Listens on `127.0.0.1:8080`, plain HTTP. Change with `HOST` and `PORT`.
 - The page connects to `wss://<its own address>/ws`, so the web server must pass `/ws` on as a WebSocket.
 - `GET /health`: rooms, players, time of one simulation step (`stepMs`, must stay well under 16), memory.
-- `MAX_ROOMS` (10), `BACK_SECONDS` (60), `ORIGINS` (for example `https://ryeordie.laferrari.eu`; empty allows any page).
+- `MAX_ROOMS` (10), `BACK_SECONDS` (60), `ORIGINS` (for example `https://ryeordie.laferrari.eu,app://game`, where `app://game` is the Windows app; empty allows any page).
 - Keeps nothing on disk. A restart ends the runs in progress.
 - Restart it whenever `sim.js`, `net.js` or `server/` changes. Page and server must be of the same version.
 - To try it on one computer, run it and open `http://localhost:8080`: it serves the game too.
