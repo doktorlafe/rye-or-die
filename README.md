@@ -47,14 +47,14 @@ rye.example.com {
     root * /srv/rye-or-die
     encode zstd gzip
     header Cache-Control "no-cache"
-    reverse_proxy /ws rye-or-die-main-server:8080
+    reverse_proxy /ws 127.0.0.1:8094
     file_server
 }
 ```
 
 ## Online server
 
-Runs in Docker Compose (`compose.yaml`, `server/Dockerfile`). `nasad.sh` builds and starts one server per branch, `rye-or-die-test-server` and `rye-or-die-main-server`, on the Docker network of the Caddy container. No port is published. Caddy needs one line in the site block: `reverse_proxy /ws rye-or-die-test-server:8080`.
+Runs in Docker Compose (`compose.yaml`, `server/Dockerfile`). `nasad.sh` builds and starts one server per branch. They listen only on the host itself: `test` on 127.0.0.1:8095, `main` on 127.0.0.1:8094 (`SERVER_PORT` changes it). Caddy must run on the host or with `network_mode: host`, and needs one line in the site block: `reverse_proxy /ws 127.0.0.1:8095`.
 
 - Log: `docker logs -f rye-or-die-test-server-1`
 - State: `docker exec rye-or-die-test-server-1 wget -qO- http://127.0.0.1:8080/health`

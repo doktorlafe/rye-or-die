@@ -1,5 +1,5 @@
 # Online server. Normally started by nasad.sh, which fills in the variables.
-# By hand: NAME=rye-or-die-test CADDY_NET=<network of the Caddy container> docker compose -p rye-or-die-test up -d --build --wait
+# By hand: NAME=rye-or-die-test SERVER_PORT=8095 docker compose -p rye-or-die-test up -d --build --wait
 services:
   server:
     build:
@@ -10,10 +10,8 @@ services:
     environment:
       ORIGINS: ${ORIGINS:-}
       MAX_ROOMS: ${MAX_ROOMS:-10}
-    # No port is published: only Caddy reaches the server, over its network
-    networks:
-      caddy:
-        aliases: ["${NAME}-server"]
+    # Only on this machine: Caddy (network_mode: host) passes /ws on to it
+    ports: ["127.0.0.1:${SERVER_PORT:?}:8080"]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -22,7 +20,3 @@ services:
     logging:
       driver: json-file
       options: {max-size: 10m, max-file: "3"}
-networks:
-  caddy:
-    external: true
-    name: ${CADDY_NET:?}

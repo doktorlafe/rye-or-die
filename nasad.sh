@@ -10,7 +10,7 @@
 #
 # Nasazuje se jen to, co je pushnuté na GitHubu.
 # Od verze 0.6.2 spustí i server pro multiplayer v Docker Compose (compose.yaml), pro každou
-# větev vlastní. Síť, na které běží Caddy, si najde sám, jinak ji zadej: CADDY_NET=síť ./nasad.sh test
+# větev vlastní. Poslouchá jen na 127.0.0.1: test 8095, main 8094, jinak SERVER_PORT=číslo ./nasad.sh test
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 chyba() { echo "CHYBA: $*" >&2; exit 1; }
@@ -18,8 +18,8 @@ chyba() { echo "CHYBA: $*" >&2; exit 1; }
 VETEV="${1:-$(git branch --show-current)}"
 REF="${2:-origin/$VETEV}"
 case "$VETEV" in
-  main) CIL="$HOME/projects/rye-or-die";      URL="https://ryeordie.laferrari.eu"; CEKAM=200; WS=101 ;;
-  test) CIL="$HOME/projects/rye-or-die-test"; URL="https://rod.laferrari.eu";      CEKAM=401; WS="101 401" ;;
+  main) CIL="$HOME/projects/rye-or-die";      URL="https://ryeordie.laferrari.eu"; CEKAM=200; WS=101; PORT=8094 ;;
+  test) CIL="$HOME/projects/rye-or-die-test"; URL="https://rod.laferrari.eu";      CEKAM=401; WS="101 401"; PORT=8095 ;;
   *) chyba "větev '$VETEV' nemá prostředí, použij main nebo test" ;;
 esac
 git fetch --quiet --tags origin || chyba "GitHub není dostupný"
@@ -43,17 +43,12 @@ fi
 # Server pro multiplayer. Běží-li už ve stejné verzi, Compose ho nechá být a hry se nepřeruší.
 SERVER=""
 if git cat-file -e "$COMMIT:compose.yaml" 2>/dev/null; then
-  SERVER="rye-or-die-$VETEV-server"
+  PORT="${SERVER_PORT:-$PORT}"; SERVER="127.0.0.1:$PORT"
   docker compose version >/dev/null 2>&1 || chyba "chybí docker compose nebo k němu nemáš práva, nic se nenasadilo"
-  CADDY="$(docker ps --filter publish=443 --format '{{.Names}}' | head -n1)"
-  if [ -z "${CADDY_NET:-}" ] && [ -n "$CADDY" ]; then
-    CADDY_NET="$(docker inspect -f '{{range $n, $_ := .NetworkSettings.Networks}}{{println $n}}{{end}}' "$CADDY" | head -n1)"
-  fi
-  case "${CADDY_NET:-}" in ""|host|bridge|none) chyba "nenašel jsem síť, na které běží Caddy. Zadej ji: CADDY_NET=síť ./nasad.sh $VETEV" ;; esac
   mkdir "$TMP/server"
   git archive "$COMMIT" compose.yaml .dockerignore sim.js net.js server | tar -x -C "$TMP/server"
-  echo "Server: $SERVER v síti $CADDY_NET"
-  NAME="rye-or-die-$VETEV" CADDY_NET="$CADDY_NET" ORIGINS="${ORIGINS:-$URL,app://game}" \
+  echo "Server: rye-or-die-$VETEV-server-1 na $SERVER"
+  NAME="rye-or-die-$VETEV" SERVER_PORT="$PORT" ORIGINS="${ORIGINS:-$URL,app://game}" \
     docker compose -p "rye-or-die-$VETEV" -f "$TMP/server/compose.yaml" up -d --build --wait --wait-timeout 120 \
     || chyba "server se nespustil, stránka zůstala beze změny. Log: docker logs rye-or-die-$VETEV-server-1"
 fi
@@ -68,12 +63,14 @@ for p in / $(printf "/%s " $SOUBORY); do
   [ "$kod" = "$CEKAM" ] || chyba "čekal jsem $CEKAM"
 done
 if [ -n "$SERVER" ]; then
+  echo "Server: $(curl -s --noproxy '*' -m 5 "http://$SERVER/health" || true)"
+  CADDY="$(docker ps --format '{{.Names}} {{.Image}}' | awk '$2 ~ /caddy/ {print $1; exit}')"
   kod="$(curl -s --http1.1 -o /dev/null -m 4 -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H "Origin: $URL" \
     -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: cnllIG9yIGRpZSB0ZXN0IQ==' "$URL/ws" || true)"
   echo "$URL/ws -> $kod"
   if [[ " $WS " != *" $kod "* ]] || { [ -n "$CADDY" ] && ! docker exec "$CADDY" grep -qs "$SERVER" /etc/caddy/Caddyfile; }; then
     echo "POZOR: server běží, ale Caddy na něj nejspíš nepředává /ws. Do bloku ${URL#https://} v Caddyfile přidej řádek:" >&2
-    echo "    reverse_proxy /ws $SERVER:8080" >&2
+    echo "    reverse_proxy /ws $SERVER" >&2
   fi
 fi
 echo "Hotovo. V prohlížeči dej Ctrl+Shift+R."
