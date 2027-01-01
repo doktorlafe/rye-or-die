@@ -23,14 +23,14 @@ esac
 git fetch --quiet --tags origin || chyba "GitHub není dostupný"
 COMMIT="$(git rev-parse --verify --quiet "$REF^{commit}")" || chyba "'$REF' v gitu není"
 [ -d "$CIL" ] || chyba "chybí složka $CIL"
-[ -z "$(git status --porcelain -- index.html game.js sim.js)" ] || echo "POZOR: máš necommitnuté změny, ty se nenasadí" >&2
+[ -z "$(git status --porcelain -- index.html game.js sim.js net.js)" ] || echo "POZOR: máš necommitnuté změny, ty se nenasadí" >&2
 [ -z "$(git log --oneline "origin/$VETEV..$VETEV" 2>/dev/null)" ] || echo "POZOR: větev $VETEV má nepushnuté commity, ty se nenasadí" >&2
 
 # Nejdřív všechno připravit a zkontrolovat, až potom přepisovat
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-# sim.js je ve hře od verze 0.4.0, starší verze ho nemají
+# sim.js je ve hře od verze 0.4.0 a net.js od 0.6.0, starší verze je nemají
 SOUBORY="game.js index.html"
-if git cat-file -e "$COMMIT:sim.js" 2>/dev/null; then SOUBORY="sim.js $SOUBORY"; fi
+for f in sim.js net.js; do if git cat-file -e "$COMMIT:$f" 2>/dev/null; then SOUBORY="$f $SOUBORY"; fi; done
 for f in $SOUBORY; do
   git show "$COMMIT:$f" > "$TMP/$f" 2>/dev/null || chyba "v '$REF' chybí $f"
   [ -s "$TMP/$f" ] || chyba "$f je prázdný"

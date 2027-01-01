@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+- Online co-op for two to four players ("Po síti" in the menu): one opens a room, the others join with its code or link. Each has their own screen.
+- The server (`server/`) runs the whole game. Browsers send only directions and choices.
+- A lost connection reconnects by itself for a minute, and a bot plays for the hero meanwhile.
+- New files: `net.js`, which the page needs, and `server/`. `nasad.sh` deploys `net.js`; the server is run separately.
+
 ## 0.5.1
 - Fix: during a Rampage the browser smoothed the whole picture on larger screens, so everything looked blurry. Pixels stay sharp now; only the intended blur towards the edges is left.
 

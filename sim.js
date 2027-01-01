@@ -52,7 +52,7 @@ function createRun({ch='znec',up={},heroes=[{ch,up}],split=false,demo=false,seed
 // mulberry32; effects must use their own random numbers, never this one
 let rs=seed>>>0;const R=()=>{rs=rs+0x6D2B79F5|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0];
-const head=new Int32Array(GW*GW).fill(-1),nxt=new Int32Array(6000);
+const head=new Int32Array(GW*GW).fill(-1),nxt=new Int32Array(12000);
 const G={tick:0,demo,cap:1,auto:0,t:0,cx:0,cy:0,pl:[],lvl:1,xp:0,kills:0,gold:0,cents:0,dmgBy:{},E:[],big:[],pr:[],eb:[],gm:[],pk:[],pool:[],sp:0,next:75,bossI:0,boss:null,won:false,over:false,kt:{},by:'',s:{crit:0,max:0,taken:0,way:0,amok:0,boss:0,big:0,prop:0,gems:0,wind:0}};
 // the bare hero is weak on purpose: stats bought in the smithy make the difference
 // H is the hero whose turn it is: everything a weapon, a hit or a card does belongs to H
@@ -69,7 +69,7 @@ const ring=()=>{if(split)return ringOf();const a=R()*TAU,d=Math.hypot(view.w,vie
 function ringOf(){const st=G.pl.filter(stand),o=st[R()*st.length|0]||G.pl[0],v=see(o);let x,y,n=0;do{const a=R()*TAU,d=Math.hypot(v.w,v.h)/2+18+R()*40;x=o.x+Math.cos(a)*d;y=o.y+Math.sin(a)*d}while(n++<6&&st.some(h=>h!=o&&Math.abs(h.x-x)<see(h).w/2+10&&Math.abs(h.y-y)<see(h).h/2+20));return[x,y]}
 function wtype(){const m=G.t/60;let w=WAVES[0][1];for(const[a,b]of WAVES)if(m>=a)w=b;let s=0;for(const k in w)s+=w[k];s*=R();for(const k in w)if((s-=w[k])<0)return k;return'imp'}
 const spawn=()=>{const[x,y]=ring();return mk(wtype(),x,y)};
-const target=()=>Math.min(2500,45+(G.t/60)*170+(G.t/60)**2*4)*G.cap*MORE;
+const target=()=>Math.min(6000,Math.min(2500,45+(G.t/60)*170+(G.t/60)**2*4)*G.cap*MORE);
 function director(dt){const n=G.E.length,T=target();
  G.sp-=dt;if(G.sp<=0){G.sp=.25;let k=Math.min(9+G.t/7|0,T-n|0);for(;k>0;k--)spawn();
   if(R()<.012+G.t/50000&&n<T+80){const a=R()*TAU,d=Math.hypot(view.w,view.h)/2+30,ty=wtype(),[x,y]=split?ringOf():[G.cx+Math.cos(a)*d,G.cy+Math.sin(a)*d];for(let i=0;i<26+G.t/20;i++)mk(ty,x+rr(-50,50),y+rr(-50,50))}

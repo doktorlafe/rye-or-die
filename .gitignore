@@ -3,3 +3,4 @@
 *.log
 # staré kopie verzí, historie je v gitu (tagy)
 versions/
+node_modules/

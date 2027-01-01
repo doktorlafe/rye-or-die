@@ -35,6 +35,8 @@ Prices and effects live in `UP` in `sim.js` and `upCost` in `game.js`, the base 
 
 - `index.html`: page, menus and HUD
 - `sim.js`: the simulation alone, no page needed: runs in the browser and in Node, seeded, for the future multiplayer server
+- `net.js`: format of the online messages, shared by the page and the server
+- `server/`: online server
 - `game.js`: drawing, sound, input, translations and saves (`localStorage`)
 - `test/`: simulation tests, run with `node --test`
 
@@ -48,3 +50,19 @@ rye.example.com {
     file_server
 }
 ```
+
+## Online server
+
+Node.js 20 or newer, one dependency (`ws`). It needs `sim.js` and `net.js` in the folder above `server/`.
+
+```
+cd server && npm ci --omit=dev && node server.js
+```
+
+- Listens on `127.0.0.1:8080`, plain HTTP. Change with `HOST` and `PORT`.
+- The page connects to `wss://<its own address>/ws`, so the web server must pass `/ws` on as a WebSocket.
+- `GET /health`: rooms, players, time of one simulation step (`stepMs`, must stay well under 16), memory.
+- `MAX_ROOMS` (10), `BACK_SECONDS` (60), `ORIGINS` (for example `https://ryeordie.laferrari.eu`; empty allows any page).
+- Keeps nothing on disk. A restart ends the runs in progress.
+- Restart it whenever `sim.js`, `net.js` or `server/` changes. Page and server must be of the same version.
+- To try it on one computer, run it and open `http://localhost:8080`: it serves the game too.
