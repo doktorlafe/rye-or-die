@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+- Five new weapons, each with an evolution: Leaping Sickles, Thunder Candles, Bees, Red Rooster and Wailing Wind. Five new items they need.
+- Second map, the Black Forest, with five new kinds of enemies and four bosses. Defeating Lucifer on the field opens it. Tougher, with 30 % more coins.
+- Weapons, items and the map are unlocked by tasks. "Collection" in the menu shows what is missing and how to get it. Something unlocked appears on cards from the next run.
+- Older saves keep everything the game had before, and past statistics count towards the new tasks.
+- The limit of five weapons and five items is now visible: empty places under the score and a count on the level-up screen.
+- Online the host picks the map, and everyone's cards offer what they have unlocked themselves. Message format 3: page and server must be updated together.
+
 ## 0.6.3
 - Much faster drawing with a full horde: all sprites, blood and projectiles go to the graphics card in one call. On Intel HD Graphics 630 a whole frame with 2,500 enemies takes about 9 ms instead of 37.
 - F3 shows frames per second, the time spent in the simulation and in drawing, and the graphics card in use.

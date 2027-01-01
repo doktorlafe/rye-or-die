@@ -1,5 +1,5 @@
 // node --test    The simulation must run without a browser and give the same run for the same seed and inputs.
-const test=require('node:test'),assert=require('node:assert/strict'),{createRun,UP,need}=require('../sim.js');
+const test=require('node:test'),assert=require('node:assert/strict'),{createRun,UP,SLOTS,need}=require('../sim.js');
 const sum=r=>{const G=r.G;return JSON.stringify([G.tick,G.pl.map(h=>[h.x,h.y,h.hp,h.down,h.kills,h.W,h.P,h.ev,h.offer]),G.xp,G.lvl,G.gold,G.cents,G.kills,G.s,r.rng,G.E.map(e=>[e.ty,e.x,e.y,e.hp])])};
 const input=i=>({x:Math.cos(i/90),y:Math.sin(i/140),aim:i%600<300?[1,i%7-3]:null});
 const auto={auto:1,bonus:1};
@@ -19,3 +19,8 @@ test('co-op: a waiting choice does not stop the run, and each hero chooses alone
 test('co-op: a downed hero is revived by the other one, and the run ends when both are down',()=>{const log=[],end=[],r=two(4,{on:{down:h=>log.push('down'+h.i),up:(h,o)=>log.push('up'+h.i+o.i),dead:()=>log.push('dead'),end:w=>end.push(w)}}),G=r.G,[a,b]=G.pl;const kill=h=>{h.m.arm=-1e9;h.inv=h.hurt=0;G.eb.push({x:h.x,y:h.y-7,vx:0,vy:0,t:1,d:1,o:'vod'})};
  b.hp=b.m.hp=1e6;b.inv=1e9;a.x=b.x-50;kill(a);r.step();assert.ok(a.down&&!G.over);const k=a.x;r.step([{x:1,y:0}]);assert.equal(a.x,k);b.x=a.x;b.y=a.y;for(let i=0;i<160;i++)r.step();assert.ok(!a.down&&a.hp>0);assert.deepEqual(log,['down0','up01']);
  a.hp=b.hp=1;a.b.reg=b.b.reg=a.m.reg=b.m.reg=0;a.inv=b.inv=0;a.x=b.x-90;kill(a);kill(b);a.hurt=b.hurt=0;r.step();for(let i=0;i<90;i++)r.step();assert.ok(G.over);assert.equal(log.at(-1),'dead');assert.deepEqual(end,[false])});
+test('cards offer only unlocked things and never a sixth weapon or item',()=>{const pool=['kosa','sekery','cepy','vidle','smola','srpy','vcely','slivovice','brousek','boty','chleba','toporo','ruzenec'],seen=new Set;
+ for(let s=0;s<3;s++){const r=make(s,{pool,ch:'znec'}),h=r.G.pl[0];for(let i=0;i<12000&&!r.G.over;i++){r.step(input(i));for(const k of[...Object.keys(h.W),...Object.keys(h.P)])seen.add(k)}
+  assert.ok(Object.keys(h.W).length<=SLOTS&&Object.keys(h.P).length<=SLOTS)}
+ assert.ok(seen.size>6);assert.deepEqual([...seen].filter(k=>!pool.includes(k)),[])});
+test('the forest has its own enemies and the same seed gives the same run',()=>{const a=make(7,{map:'hvozd'}),b=make(7,{map:'hvozd'}),kinds=new Set;for(let i=0;i<9000;i++){a.step(input(i));b.step(input(i));if(i%60==0)for(const e of a.G.E)kinds.add(e.ty)}assert.equal(sum(a),sum(b));assert.ok(kinds.has('mur')&&kinds.has('par')&&!kinds.has('imp'));assert.equal(a.G.kt['vlk!'],undefined)});

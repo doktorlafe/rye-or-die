@@ -32,7 +32,7 @@ img{image-rendering:pixelated;display:block}
 #st{display:inline-block;background:var(--ink);padding:6px 10px;font-weight:700;font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
 #inv,#inv2{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;max-width:190px}#inv2{flex-basis:100%;justify-content:flex-end;margin:0}#inv2:empty{display:none}
 #inv span,#inv2 span{position:relative;background:var(--ox);padding:2px}#inv span.e,#inv2 span.e{background:var(--red)}
-#inv img,#inv2 img{width:28px;height:28px}
+#inv img,#inv2 img{width:28px;height:28px}#hud .no{width:32px;height:32px;background:none;border:2px dashed rgb(26 12 16/.55)}
 .duo #am{display:none}.duo #top>div:last-child{flex-wrap:wrap;justify-content:flex-end}.duo #boss{bottom:auto;top:84px}
 .co{position:absolute;bottom:12px;width:min(340px,calc(50vw - 175px))}#co0{left:12px}#co1{right:12px}
 .co .nt,.co .cw{background:rgb(26 12 16/.92);padding:8px 10px;font-size:15px;line-height:1.3}.co .nt{font-weight:700;margin-bottom:6px;border-left:6px solid #fff}.co .cw{border-top:4px solid #fff}#co1 .nt,#co1 .cw{border-color:#6fb4ff}
@@ -74,12 +74,13 @@ img{image-rendering:pixelated;display:block}
 #chr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 #chr button{background:var(--ox);color:var(--bone);padding:8px 4px;font-size:16px}
 #chr button[aria-pressed=true]{background:var(--straw);color:var(--ink)}
+#mps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#mps button{background:var(--ox);color:var(--bone);padding:8px;font-size:17px}#mps button[aria-pressed=true]{background:var(--straw);color:var(--ink)}#mps small{display:block;font-size:14px;font-weight:500}#mps button:disabled{opacity:.75}
 #chr img{height:56px;margin:0 auto 4px}#chr small{display:block;font-size:14px;font-weight:500}
 #go{font-size:26px;padding:12px 30px;background:var(--red);color:#fff}#go:hover{background:#f02a35}
 </style>
 <div class="ov" id="menu"><div class="in"><h1>Rye or Die</h1>
-<p data-t>Dvanáct minut do poledne. Ty jen chodíš, zbraně sekají samy. Přežij hordu a zabij Polednici.</p>
-<div id="mg"></div><div id="chr"></div><div class="row"><button id="go" data-t>Do pole</button><button id="bduo" data-t>Ve dvou</button><button id="bnet">Multiplayer</button><button id="bshop" data-t>Kovárna</button><button id="bst" data-t>Statistiky</button><button id="bsv" data-t>Uložená hra</button><button id="bhelp" data-t>Ovládání</button><button id="blang">English</button><span class="ver"></span></div></div></div>
+<p id="int">Dvanáct minut do poledne. Ty jen chodíš, zbraně sekají samy. Přežij hordu a zabij Polednici.</p>
+<div id="mg"></div><div id="chr"></div><div id="mps"></div><div class="row"><button id="go" data-t>Do pole</button><button id="bduo" data-t>Ve dvou</button><button id="bnet">Multiplayer</button><button id="bshop" data-t>Kovárna</button><button id="bbk" data-t>Sbírka</button><button id="bst" data-t>Statistiky</button><button id="bsv" data-t>Uložená hra</button><button id="bhelp" data-t>Ovládání</button><button id="blang">English</button><span class="ver"></span></div></div></div>
 <style>
 #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 #cards button{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;align-content:start;text-align:left;padding:12px;font-weight:500;font-size:16px}
@@ -144,8 +145,13 @@ img{image-rendering:pixelated;display:block}
 <div id="op" class="row" hidden><b id="opn"></b><input id="opw" type="password" maxlength="32" autocomplete="off" aria-label="Heslo"><button id="opg" data-t>Připojit se</button><button id="opx" data-t>Zrušit</button></div>
 <h3 class="t" data-t>Nové lobby</h3><div class="row"><label class="fl"><b data-t>Název lobby</b><input id="onn" maxlength="24" autocomplete="off" spellcheck="false"></label><label class="fl"><b data-t>Heslo (nepovinné)</b><input id="ons" type="password" maxlength="32" autocomplete="new-password"></label><button id="onew" data-t>Založit lobby</button></div>
 <h3 class="t" data-t>Připojit se kódem</h3><div class="row"><input id="oc" maxlength="4" autocomplete="off" spellcheck="false" aria-label="Kód" placeholder="ABCD"><button id="ojoin" data-t>Připojit se</button></div></div>
-<div id="or" hidden><div class="row"><span id="ok"></span><b id="okc"></b><button id="ocopy" data-t>Zkopírovat odkaz</button></div><div id="ol"></div><p id="ow"></p><div class="row"><button id="ogo" data-t>Do pole</button><button id="oleave" data-t>Odejít</button></div></div>
+<div id="or" hidden><div class="row"><span id="ok"></span><b id="okc"></b><button id="ocopy" data-t>Zkopírovat odkaz</button></div><div id="omp" class="dh" style="margin-top:12px"></div><div id="ol"></div><p id="ow"></p><div class="row"><button id="ogo" data-t>Do pole</button><button id="oleave" data-t>Odejít</button></div></div>
 <div class="row" style="margin-top:18px"><button id="oback" data-t>Zpět</button></div></div></div>
+<style>
+.bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:0 24px}.bk>div{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;border-top:2px solid var(--ink);padding:8px 0;font-size:16px;line-height:1.3}.bk img,.nw img{width:44px;height:44px;object-fit:contain}.bk b{font-size:19px}.bk em{font-style:normal;color:var(--straw);font-weight:700}.bk .lk img{filter:brightness(0);opacity:.6}.bk .lk b{color:#d9b8a8}
+#bb h3{font-size:28px;color:var(--straw);margin:18px 0 6px}.nw{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 18px}.nw div{display:flex;gap:10px;align-items:center;background:var(--straw);color:var(--ink);border:3px solid var(--ink);padding:6px 12px}#eu h3{font-size:30px;color:var(--straw)}#lt small{font:700 17px/1 "Alegreya Sans",sans-serif;color:var(--bone);margin-left:10px}
+</style>
+<div class="ov" id="book" hidden><div class="pan"><h2 data-t>Sbírka</h2><div id="bb"></div><div class="row" style="margin-top:14px"><button data-close data-t>Zpět</button></div></div></div>
 <div class="ov" id="stats" hidden><div class="pan"><h2 data-t>Statistiky</h2><div id="sb"></div><div class="row"><button data-close data-t>Zpět</button><button id="rst"></button></div></div></div>
 <div class="ov" id="save" hidden><div class="pan"><h2 data-t>Uložená hra</h2>
 <h3 class="t" data-t>Export</h3><p data-t>Groše, hrdinové, vylepšení, rekordy i statistiky v jednom zašifrovaném souboru. Přeneseš je do jiného prohlížeče nebo na jiný počítač.</p>
@@ -159,7 +165,7 @@ img{image-rendering:pixelated;display:block}
 <div class="li" style="display:block"><b data-t>Ovládání</b><br><span data-t>Myš: postava jde za kurzorem, u kurzoru se zastaví. Klávesnice: WASD nebo šipky, rychlost 1–6, pauza Esc nebo P. Mobil: táhni prstem, druhý prst míří. PS4 a PS5: levá páčka nebo šipky chodí a vybírají karty, pravá páčka míří, L1 a R1 mění rychlost, Options pauza, ✕ potvrdí, □ přehodí karty, △ je přeskočí.</span></div>
 <div class="li"><div><b data-t>Ovladač</b><br><span id="pl"></span></div><div id="pv" hidden><i><u id="p1"></u></i><i><u id="p2"></u></i></div></div>
 <div class="row" style="margin-top:14px"><button id="res">Zpět do pole</button><button id="quit" data-t>Vzdát to</button><span id="ph" class="ht"></span><span class="ver"></span></div></div></div>
-<div class="ov" id="end" hidden><div class="pan"><h2 id="et"></h2><div id="sum"></div><div id="dm"></div><div class="row"><button id="ag" data-t>Znovu do pole</button><button id="es" data-t>Kovárna</button><button id="est" data-t>Statistiky</button><button id="mn" data-t>Menu</button><button id="cont" data-t>Pokračovat donekonečna</button></div></div></div>
+<div class="ov" id="end" hidden><div class="pan"><h2 id="et"></h2><div id="eu"></div><div id="sum"></div><div id="dm"></div><div class="row"><button id="ag" data-t>Znovu do pole</button><button id="es" data-t>Kovárna</button><button id="ebk" data-t>Sbírka</button><button id="est" data-t>Statistiky</button><button id="mn" data-t>Menu</button><button id="cont" data-t>Pokračovat donekonečna</button></div></div></div>
 <script src="sim.js"></script>
 <script src="net.js"></script>
 <script src="game.js"></script>
