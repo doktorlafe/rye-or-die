@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+- "Multiplayer" in the menu opens a list of lobbies on the server. Open your own with a name and an optional password, or join one. Code and link still work, and the host can remove a player.
+- Nicknames in the lobby, above the heroes and in the results.
+- Steadier connection: the picture adapts to an uneven network, a silent connection is noticed, and the seat survives a reload of the page.
+
 ## 0.6.0
 - Online co-op for two to four players ("Po síti" in the menu): one opens a room, the others join with its code or link. Each has their own screen.
 - The server (`server/`) runs the whole game. Browsers send only directions and choices.
